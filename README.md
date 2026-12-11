@@ -1,5 +1,7 @@
 # 星影抽卡
 
+[直接游玩星影抽卡](https://crimsoned0323.github.io/xingying-chouka/) · [GitHub 仓库](https://github.com/crimsoned0323/xingying-chouka)
+
 一个可直接在浏览器中游玩的卡片收藏小游戏。无需注册游戏账号，进度保存在各自浏览器。
 
 - 3980 位人物档案，非裸露人物肖像。
