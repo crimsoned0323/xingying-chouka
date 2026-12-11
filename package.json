@@ -1,0 +1,13 @@
+{
+  "name": "xingying-chouka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "星影抽卡静态网站",
+  "scripts": {
+    "build": "node build-pages.cjs",
+    "test": "node verify-site.cjs && node build-pages.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

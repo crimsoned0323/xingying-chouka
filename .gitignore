@@ -9,4 +9,5 @@ backups/
 hoshi-cards-v*.json
 .openai/
 _site/
-
+.pages-dist/
+.wrangler/

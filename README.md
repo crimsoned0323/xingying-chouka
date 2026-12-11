@@ -17,6 +17,14 @@ GitHub 仓库地址名使用 `xingying-chouka`，中文项目名为“星影抽�
 
 首次发布时，在仓库 Settings → Pages 中将 Source 设为 GitHub Actions。之后推送到 `main` 会自动检查网页资源并部署；最终网址以 Pages 页面及发布任务的实际结果为准。
 
+### Cloudflare Pages
+
+运行 `node build-pages.cjs`，将生成的 `.pages-dist` 目录作为 Pages 发布目录。构建会把人物数据库拆成顺序加载的脚本，每个文件小于 25 MiB，并核对全部数据、肖像和入口资源。原始本地游戏与 GitHub Pages 文件保持不变。
+
+可运行 `node build-pages.cjs --verify` 复查发布目录。通过 Cloudflare 官方 Wrangler 登录后，使用 `wrangler pages deploy .pages-dist --project-name xingying-chouka --branch main` 发布；最终项目名和网址以 Cloudflare 的实际发布结果为准。不要将仓库根目录直接上传，也不要上传账号配置、令牌或个人存档。
+
+当前构建适配已完成，Cloudflare 账号授权与首次发布待完成。GitHub 推送仍只自动更新 GitHub Pages，Cloudflare 需要另行发布。
+
 ## 存档
 
 本地文件与线上网址各自保存进度。迁移时，在游戏设置中导出存档，再到新网址导入。分享网址不会分享自己的收藏进度。
