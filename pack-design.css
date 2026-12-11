@@ -1,0 +1,97 @@
+/* One printed identity at every scale; the tear seam and quantity badge stay outside it. */
+.pack-print { position:absolute; inset:0; display:block; overflow:hidden; border-radius:inherit; color:var(--pack-light); background:linear-gradient(105deg,#fff0 32%,#ffffff20 43%,#fff0 52%),linear-gradient(140deg,var(--pack-accent),var(--pack-dark) 76%); pointer-events:none; isolation:isolate; }
+.pack-print:after { content:""; position:absolute; z-index:5; inset:0; border:1px solid #ffffff48; box-shadow:inset 3px 0 3px #ffffff20,inset -3px 0 3px #0003; pointer-events:none; }
+.pack-print .pack-pattern { position:absolute; z-index:0; inset:7% 0; opacity:.8; pointer-events:none; }
+.pack-print .pack-banner { position:absolute; z-index:0; inset:67% 0 7%; background:linear-gradient(100deg,#00000020,#00000008); border-top:1px solid #ffffff30; border-bottom:1px solid #ffffff25; pointer-events:none; }
+.pack-print .pack-edition { position:absolute; z-index:3; top:15%; left:8%; max-width:77%; font:600 7px/1.4 system-ui,sans-serif; letter-spacing:1.5px; text-align:left; color:var(--pack-light); }
+.pack-print .pack-stamp { position:absolute; z-index:3; right:7%; top:23%; display:grid; place-items:center; min-width:23px; height:23px; padding:0 3px; border:1px solid #ffffff70; border-radius:2px; font:650 9px/1 system-ui,sans-serif; letter-spacing:.5px; color:var(--pack-spot); }
+.pack-print .pack-illustration { position:absolute; z-index:2; left:13%; top:24%; width:74%; height:auto; display:block; color:var(--pack-light); overflow:visible; filter:drop-shadow(0 3px 2px #0002); pointer-events:none; }
+.pack-illustration .ink-faint { fill:currentColor; fill-opacity:.17; }
+.pack-illustration .ink-solid { fill:currentColor; stroke:none; }
+.pack-illustration .ink-spot { fill:var(--pack-spot); stroke:none; }
+.pack-illustration .ink-letter { fill:currentColor; stroke:none; font:68px/1 "Yu Mincho","Noto Serif JP",serif; }
+.pack .pack-print .pack-title { position:absolute; z-index:3; top:73%; left:6%; right:6%; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; padding:0; margin:0; color:#fff; font-size:clamp(17px,2.8svh,23px); font-weight:750; line-height:1.18; letter-spacing:1px; text-align:center; text-wrap:balance; text-shadow:0 2px 2px #0002; }
+.pack .pack-print .pack-subtitle { position:absolute; z-index:3; top:87%; left:5%; right:5%; display:block; margin:0; color:var(--pack-light); font:500 6px/1.4 system-ui,sans-serif; letter-spacing:1.1px; text-align:center; }
+.pack-print .pack-footer { position:absolute; z-index:2; bottom:4.5%; left:0; right:0; font:600 5px/1 system-ui,sans-serif; letter-spacing:3px; text-align:center; opacity:.65; }
+
+/* Eight base packs have different large shapes and negative space. */
+.pack-print[data-pack-design="comet"] .pack-pattern { background:linear-gradient(145deg,transparent 38%,#ffffff1c 38.3% 40%,transparent 40.3% 46%,#ffffff0b 46.3% 60%,transparent 60.3%),radial-gradient(circle at 16% 24%,#fff8 0 1px,transparent 1.5px),radial-gradient(circle at 82% 60%,#fff8 0 1px,transparent 1.5px); }
+.pack-print[data-pack-design="comet"] .pack-banner { transform:skewY(-7deg); inset:69% -8% 5%; }
+.pack-print[data-pack-design="orbit"] .pack-pattern { background:repeating-radial-gradient(ellipse at -15% 110%,transparent 0 18px,#ffffff30 19px 20px,transparent 21px 36px); }
+.pack-print[data-pack-design="orbit"] .pack-banner { inset:70% 0 6%; border-radius:48% 48% 0 0; border-bottom:0; }
+.pack-print[data-pack-design="bloom"] { background:linear-gradient(145deg,var(--pack-accent),var(--pack-dark)); }
+.pack-print[data-pack-design="bloom"] .pack-pattern { background:repeating-linear-gradient(0deg,transparent 0 18px,#ffffff18 19px 20px); transform:rotate(-15deg) scale(1.25); }
+.pack-print[data-pack-design="bloom"] .pack-banner { inset:69% -5% 4%; border-radius:50% 50% 0 0; background:#ffffff12; }
+.pack-print[data-pack-design="crystal"] .pack-pattern { background:linear-gradient(58deg,transparent 42%,#ffffff28 42.5% 59%,transparent 59.5%),linear-gradient(118deg,transparent 26%,#ffffff14 26.5% 64%,transparent 64.5%); }
+.pack-print[data-pack-design="crystal"] .pack-banner { clip-path:polygon(0 15%,100% 0,100% 100%,0 85%); inset:69% 0 3%; }
+.pack-print[data-pack-design="prism"] .pack-pattern { background:conic-gradient(from 40deg at 20% 56%,transparent 0deg 32deg,#f1d8ff33 32deg 47deg,#c8efff22 47deg 60deg,transparent 60deg 360deg); }
+.pack-print[data-pack-design="prism"] .pack-banner { inset:70% 5% 8%; transform:skewX(-10deg); border:1px solid #ffffff30; }
+.pack-print[data-pack-design="crown"] { background:linear-gradient(112deg,var(--pack-dark),var(--pack-accent) 37%,#d4b66e 50%,var(--pack-accent) 65%,var(--pack-dark)); }
+.pack-print[data-pack-design="crown"] .pack-pattern { inset:12% 9% 10%; border:1px solid var(--pack-light); outline:1px solid #ffffff40; outline-offset:4px; background:repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 8px); }
+.pack-print[data-pack-design="crown"] .pack-banner { inset:70% 9% 9%; background:#3e2b1633; }
+.pack-print[data-pack-design="fan"] .pack-pattern { inset:6% 0; background:linear-gradient(115deg,transparent 13%,#efa9cf55 13% 25%,#ead8a544 25% 37%,#9bd9cd44 37% 49%,#9ecaf144 49% 61%,#c2a0e644 61% 73%,transparent 73%); }
+.pack-print[data-pack-design="fan"] .pack-banner { background:var(--pack-dark); inset:69% -3% 6%; transform:rotate(-4deg); }
+.pack-print[data-pack-design="aurora"] { background:radial-gradient(ellipse at 95% 18%,#d59ec455,transparent 60%),linear-gradient(155deg,#231235,#493063 56%,#161529); }
+.pack-print[data-pack-design="aurora"] .pack-pattern { background:repeating-conic-gradient(from 24deg at 50% 47%,#f5dca72b 0deg 1deg,transparent 1.5deg 22.5deg); mask-image:radial-gradient(circle at 50% 47%,transparent 22%,#000 36%,transparent 75%); }
+.pack-print[data-pack-design="aurora"] .pack-banner { background:#ffffff08; inset:70% 8% 8%; border-color:var(--pack-spot); }
+
+/* Themes are recognizable by silhouette, composition and stock, not only tint. */
+.pack-print[data-pack-design="label"] .pack-pattern { inset:10% 8%; border-left:5px dotted #ffffff55; border-right:5px dotted #ffffff55; background:repeating-linear-gradient(0deg,transparent 0 34px,#ffffff15 35px 36px); }
+.pack-print[data-pack-design="label"] .pack-banner { inset:70% 0 7%; background:var(--pack-dark); transform:rotate(-4deg) scale(1.08); }
+.pack-print[data-pack-design="name"] { background:linear-gradient(100deg,var(--pack-dark),var(--pack-accent)); }
+.pack-print[data-pack-design="name"] .pack-pattern { inset:10% 8%; background:repeating-linear-gradient(90deg,transparent 0 20px,#ffffff20 21px 22px),repeating-linear-gradient(0deg,transparent 0 20px,#ffffff20 21px 22px); }
+.pack-print[data-pack-design="name"] .pack-banner { inset:69% 9% 8%; background:var(--pack-light); border:0; }
+.pack[data-pack-kind] .pack-print[data-pack-design="name"] .pack-title,.pack-print[data-pack-design="name"] .pack-subtitle { color:var(--pack-dark); text-shadow:none; }
+.pack-print[data-pack-design="era"] { background:linear-gradient(110deg,var(--pack-dark),var(--pack-accent) 38%,#c4a16e 49%,var(--pack-accent) 65%,var(--pack-dark)); }
+.pack-print[data-pack-design="era"] .pack-pattern { inset:12% 11% 10%; border:1px solid #fff6; border-radius:48% 48% 3px 3px; background:repeating-radial-gradient(ellipse at 50% 32%,transparent 0 22px,#ffffff22 23px 24px,transparent 25px 38px); }
+.pack-print[data-pack-design="era"] .pack-banner { inset:70% 0 7%; border-style:double; border-width:3px 0; }
+.pack-print[data-pack-design="height"] .pack-pattern { inset:10% 7%; border-left:2px solid #ffffff65; background:repeating-linear-gradient(0deg,transparent 0 11px,#ffffff50 12px 13px) left top / 7% 100% no-repeat,linear-gradient(90deg,transparent 80%,#ffffff10 80%); }
+.pack-print[data-pack-design="height"] .pack-banner { inset:70% 10% 7%; background:#ffffff0d; border:0; border-left:3px solid var(--pack-spot); }
+.pack-print[data-pack-design="cup"] .pack-pattern { background:repeating-linear-gradient(0deg,transparent 0 20px,#ffffff23 21px 22px); }
+.pack-print[data-pack-design="award"] .pack-pattern { background:repeating-conic-gradient(from 5deg at 50% 43%,#fff0 0deg 11deg,#ffe8a92b 11deg 12deg,#fff0 12deg 24deg); mask-image:radial-gradient(circle at 50% 43%,#000,transparent 73%); }
+.pack-print[data-pack-design="award"] .pack-banner { inset:70% 7% 7%; background:#2e101b44; border:1px solid var(--pack-spot); }
+.pack-print[data-pack-design="group"] .pack-pattern { background:conic-gradient(from 157deg at 50% 7%,#fff0 0deg 10deg,#ffffff20 10deg 36deg,#fff0 36deg 360deg),linear-gradient(90deg,#ffffff15,transparent 18% 82%,#ffffff15); }
+.pack-print[data-pack-design="group"] .pack-banner { inset:70% 0 7%; transform:skewY(5deg); background:#ffffff12; }
+.pack-print[data-pack-design="career"] .pack-pattern { background:repeating-linear-gradient(135deg,transparent 0 29px,#ffffff20 30px 31px,transparent 32px 60px); }
+.pack-print[data-pack-design="career"] .pack-banner { inset:70% 7% 7%; border-radius:12px 0; background:#143d4a66; }
+.pack-print[data-pack-design="ranking"] .pack-pattern { background:linear-gradient(90deg,transparent 12%,#ffffff12 12% 32%,transparent 32% 39%,#ffffff1a 39% 59%,transparent 59% 66%,#ffffff26 66% 86%,transparent 86%); clip-path:polygon(0 65%,33% 65%,33% 44%,66% 44%,66% 24%,100% 24%,100% 100%,0 100%); }
+.pack-print[data-pack-design="ranking"] .pack-banner { inset:71% 0 7%; background:var(--pack-dark); border-top:3px solid var(--pack-spot); }
+
+/* Scaled foil sachets: only the printed face is clipped, never the hit area or badge. */
+.pack-storage .mini-pack,.home-screen .pack-storage .mini-pack { flex:0 0 77px; width:77px; min-width:77px; max-width:none; padding:0; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--pack-light); overflow:visible; }
+.pack-storage .mini-pack:before,.pack-storage .mini-pack:after { content:none; }
+.pack-storage .mini-pack .pack-select,.home-screen .pack-storage .mini-pack .pack-select { display:block; width:100%; min-height:0; height:auto; padding:0; border:0; border-radius:2px; background:transparent; color:inherit; touch-action:none; overflow:visible; }
+.mini-bag { position:relative; display:block; width:100%; aspect-ratio:214/312; border:1px solid var(--pack-dark); border-radius:2px; background:var(--pack-foil); box-shadow:0 6px 7px -4px color-mix(in srgb,var(--pack-dark) 48%,transparent),inset 1px 0 2px #fff8; pointer-events:none; }
+.mini-bag:before,.mini-bag:after { content:""; position:absolute; z-index:6; left:-1px; right:-1px; height:8px; border-bottom:1px solid #ffffff65; background:repeating-linear-gradient(90deg,var(--pack-dark) 0 1px,var(--pack-light) 1px 2px,var(--pack-accent) 2px 4px); clip-path:polygon(0 0,3% 30%,6% 0,9% 30%,12% 0,15% 30%,18% 0,21% 30%,24% 0,27% 30%,30% 0,33% 30%,36% 0,39% 30%,42% 0,45% 30%,48% 0,51% 30%,54% 0,57% 30%,60% 0,63% 30%,66% 0,69% 30%,72% 0,75% 30%,78% 0,81% 30%,84% 0,87% 30%,90% 0,93% 30%,96% 0,100% 30%,100% 100%,0 100%); }
+.mini-bag:before { top:-3px; }
+.mini-bag:after { bottom:-3px; transform:rotate(180deg); }
+.mini-bag .pack-print .pack-edition { top:12%; left:7%; max-width:85%; font-size:3px; letter-spacing:.5px; }
+.mini-bag .pack-print .pack-stamp { top:21%; right:6%; min-width:10px; height:11px; padding:0 1px; font-size:4px; letter-spacing:0; }
+.mini-bag .pack-print .pack-illustration { top:23%; }
+.mini-bag .pack-print .pack-title { position:absolute; z-index:3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; top:73%; left:5%; right:5%; margin:0; color:#fff; font-size:8px; font-weight:650; letter-spacing:0; line-height:1.16; white-space:normal; overflow:hidden; text-wrap:balance; }
+.mini-bag .pack-print[data-pack-design="name"] .pack-title { color:var(--pack-dark); }
+.mini-bag .pack-print .pack-subtitle { position:absolute; z-index:3; top:87%; left:4%; right:4%; margin:0; display:block; opacity:.85; color:var(--pack-light); font-size:2.6px; line-height:1.2; letter-spacing:.3px; white-space:nowrap; }
+.mini-bag .pack-print .pack-footer { font-size:2.5px; letter-spacing:1px; bottom:4%; }
+.pack-storage .mini-pack .mini-count { z-index:12; top:-7px; right:-7px; margin:0; min-width:23px; padding:4px 5px; border:1px solid #fff; box-shadow:0 2px 4px #0002; font-size:9px; }
+.pack-storage .mini-pack.selected { outline:2px solid var(--pack-accent); outline-offset:6px; border:0; box-shadow:0 0 0 4px color-mix(in srgb,var(--pack-accent) 10%,transparent); }
+.pack-storage .mini-pack .pack-select:focus-visible { outline:2px solid var(--pack-accent); outline-offset:6px; }
+.home-screen .pack-storage>.pack-tray { min-height:139px; padding:14px 9px 13px; gap:17px; scroll-padding:9px; }
+.home-screen .held-area .mini-pack { flex-basis:65px; width:65px; min-width:65px; }
+.home-screen .held-area .keep-tray { padding:13px 8px 8px; min-height:129px; }
+.pack-storage .mini-pack.held { opacity:.9; }
+.pack-storage .mini-pack .pack-restore,.home-screen .pack-storage .mini-pack .pack-restore { position:relative; display:block; min-height:29px; width:100%; margin:5px 0 0; padding:4px 2px; border-radius:7px; background:var(--panel); color:var(--muted); font-size:9px; }
+.pack-storage .mini-pack.pack-drag-ghost { width:77px; min-width:77px; padding:0; background:transparent; border:0; box-shadow:none; }
+
+/* The market uses the same print without retaining desktop-sized text. */
+.market-pack-art .pack .pack-print .pack-edition { top:13%; font-size:3px; letter-spacing:.45px; }
+.market-pack-art .pack .pack-print .pack-stamp { min-width:10px; height:11px; padding:0 1px; font-size:4px; }
+.market-pack-art .pack .pack-print .pack-title { font-size:8px; line-height:1.2; letter-spacing:0; }
+.market-pack-art .pack .pack-print .pack-subtitle { top:88%; font-size:2.8px; letter-spacing:.2px; }
+.market-pack-art .pack .pack-print .pack-footer { font-size:2.5px; letter-spacing:1px; }
+.theme-choice .market-pack-art .pack .pack-print .pack-title { font-size:7px; }
+@media(max-width:420px) {
+ .home-screen .pack-storage .mini-pack { flex-basis:70px; width:70px; min-width:70px; }
+ .home-screen .held-area .mini-pack { flex-basis:59px; width:59px; min-width:59px; }
+ .home-screen .pack-storage>.pack-tray { min-height:129px; gap:15px; }
+ .mini-bag .pack-print .pack-title { font-size:7px; }
+}

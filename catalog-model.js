@@ -1,0 +1,20 @@
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./rating.js'),require('./evidence-rating.js'),require('./person-tags.js'),require('./special-attributes.js'));
+  else root.HoshiCatalog=factory(root.HoshiRating,root.HoshiEvidenceRating,root.HoshiPersonTags,root.HoshiSpecialAttributes);
+})(typeof globalThis!=='undefined'?globalThis:this,function(legacyEngine,evidenceEngine,personTags,specialEngine){
+  'use strict';
+  function rate(people,profiles=[]){
+    const list=Array.isArray(profiles)?profiles:profiles.profiles||[];
+    const index=new Map(list.map(p=>[p.id,p]));
+    return evidenceEngine.rate(legacyEngine.rate(people),list).map(person=>{
+      const profile=index.get(person.id)||{};
+      const {tags,profileTags,tagFacts}=personTags.build(person,profile);
+      const specialAttributes=specialEngine.build({...person,tags,profile});
+      const rarity=specialAttributes[0]?.rarity||'N';
+      return {...person,legacyRating:{rarity:person.rarity,score:person.score,components:person.components,coverage:person.coverage},
+        rarity,eligible:person.adultVerified!==false&&person.occupationVerified!==false,ratingStatus:'attribute',
+        score:null,specialAttributes,tags,profileTags,tagFacts,profile};
+    });
+  }
+  return Object.freeze({rate});
+});

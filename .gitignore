@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+.env
+.env.*
+node_modules/
+*.log
+backups/
+*.save.json
+hoshi-cards-v*.json
+.openai/
+_site/
+

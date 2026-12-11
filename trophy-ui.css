@@ -1,0 +1,89 @@
+/* Compact achievement collection. Stage history is expanded only on demand. */
+.trophies-view { --trophy-tint:#f0ebff; --trophy-ready:#7455c5; --trophy-surface:#ffffffb5; }
+.trophies-view .page-head { margin-bottom:20px; }
+.trophies-view .page-head .sub { margin:7px 0 0; }
+.trophy-claim-all { min-height:44px; border-color:#c3b3ef; color:var(--accent); white-space:nowrap; }
+.trophy-claim-all:not(:disabled) { background:var(--trophy-tint); }
+.trophy-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); border-radius:22px; padding:22px 24px 16px; background:var(--trophy-surface); margin-bottom:22px; }
+.trophy-overview>div:not(.trophy-overall) { display:flex; flex-direction:column; gap:8px; padding:0 22px; border-right:1px solid var(--line); }
+.trophy-overview>div:first-child { padding-left:0; }
+.trophy-overview>div:nth-child(3) { border:0; }
+.trophy-overview span { font-size:12px; color:var(--muted); }
+.trophy-overview strong { font-size:29px; line-height:1.1; font-weight:750; font-variant-numeric:tabular-nums; }
+.trophy-overview strong small { font-size:14px; font-weight:400; color:var(--muted); }
+.trophy-overview-ready strong { color:var(--trophy-ready); }
+.trophy-overall { display:flex; align-items:center; gap:12px; grid-column:1/-1; padding-top:20px; }
+.trophy-overall>b { font-size:12px; font-variant-numeric:tabular-nums; color:var(--accent); }
+.trophies-view progress { display:block; appearance:none; height:5px; border:0; border-radius:6px; overflow:hidden; background:var(--line); }
+.trophies-view progress::-webkit-progress-bar { background:var(--line); border-radius:6px; }
+.trophies-view progress::-webkit-progress-value { background:linear-gradient(90deg,#9577e6,#bb9fe9); border-radius:6px; }
+.trophies-view progress::-moz-progress-bar { background:#a488df; border-radius:6px; }
+.trophy-overall progress { flex:1; min-width:0; }
+.trophy-receipt { display:flex; align-items:center; gap:12px; border:1px solid #b8d5c4; border-radius:16px; padding:14px 16px; margin:0 0 20px; background:#edf8f1ed; color:#3e7757; animation:trophy-receipt-in .24s ease-out; }
+.trophy-receipt-check { display:grid; place-items:center; border:1px solid currentColor; border-radius:50%; width:28px; height:28px; flex-shrink:0; }
+.trophy-receipt>div { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+.trophy-receipt b { font-size:14px; }.trophy-receipt div span { font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.trophy-receipt>button { background:transparent; color:inherit; min-width:44px; min-height:44px; font-size:21px; border-radius:12px; }
+.trophy-categories { display:flex; gap:7px; overflow-x:auto; padding:2px 2px 14px; margin:0 -2px; scrollbar-width:thin; }
+.trophy-categories .pill { display:flex; align-items:center; gap:8px; flex-shrink:0; min-height:42px; padding:9px 14px; white-space:nowrap; }
+.trophy-categories .pill small { font-size:11px; font-variant-numeric:tabular-nums; opacity:.7; }
+.trophy-toolbar { display:flex; gap:10px; margin:2px 0 16px; }
+.trophy-toolbar input,.trophy-toolbar select { min-height:46px; font-size:14px; }
+.trophy-toolbar input { width:100%; }.trophy-toolbar select { width:144px; flex-shrink:0; }
+.trophy-results-meta { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin:0 2px 12px; }
+.trophy-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
+.trophy-entry { border:1px solid var(--line); border-radius:19px; padding:18px 19px 0; background:var(--trophy-surface); min-width:0; }
+.trophy-entry.ready { border-color:#baa6e9; box-shadow:0 4px 18px #8a6bc30b; }
+.trophy-entry.complete { background:color-mix(in srgb,var(--trophy-surface) 88%,#e4e9e7); }
+.trophy-entry-head { display:flex; align-items:center; gap:10px; }
+.trophy-emblem { display:grid; place-items:center; flex-shrink:0; width:39px; height:39px; border-radius:13px; background:var(--trophy-tint); color:var(--accent); font-size:24px; }
+.trophy-entry-head>div { flex:1; min-width:0; }
+.trophy-entry-head small { display:block; font-size:10px; color:var(--muted); margin-bottom:4px; }
+.trophy-entry-head h3 { font-size:16px; line-height:1.35; margin:0; }
+.trophy-entry-state { font-size:11px; color:var(--muted); white-space:nowrap; padding:5px 8px; background:#8a7ca50a; border-radius:20px; }
+.trophy-entry-state.ready { color:var(--trophy-ready); background:var(--trophy-tint); }
+.trophy-description { font-size:12px; color:var(--muted); line-height:1.7; margin:12px 0 17px; min-height:2.4em; }
+.trophy-goal { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:11px; }
+.trophy-goal>span { color:var(--muted); }.trophy-goal>b { white-space:nowrap; font-size:14px; font-variant-numeric:tabular-nums; }
+.trophy-goal small { font-size:11px; font-weight:400; color:var(--muted); }
+.trophy-entry>progress { width:100%; margin:9px 0 8px; }
+.trophy-next { font-size:11px; color:var(--muted); min-height:18px; }
+.trophy-entry-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:62px; }
+.trophy-reward { color:#86729c; font-size:12px; line-height:1.6; }
+.trophy-reward.R { color:#5487ad; }.trophy-reward.SR { color:#9a71c1; }.trophy-reward.SSR,.trophy-reward.UR { color:#a5823b; }
+.trophy-reward small { font-size:10px; color:var(--muted); white-space:nowrap; }
+.trophy-claim { min-height:40px; padding:9px 14px; border-radius:22px; border:1px solid #bca6ee; background:var(--trophy-tint); color:var(--trophy-ready); font-size:12px; white-space:nowrap; flex-shrink:0; transition:background .15s; }
+.trophy-claim:hover { background:#e6dcff; }.trophy-waiting { font-size:11px; color:var(--muted); white-space:nowrap; }
+.trophy-history-toggle { display:flex; align-items:center; justify-content:space-between; min-height:44px; width:calc(100% + 38px); margin:0 -19px; padding:10px 19px; border-top:1px solid var(--line); background:transparent; color:var(--muted); border-radius:0 0 19px 19px; text-align:left; font-size:11px; }
+.trophy-history-toggle small { margin-left:8px; font-size:10px; opacity:.8; }
+.trophy-history-toggle>span:last-child { font-size:17px; }.trophy-history-toggle:hover { color:var(--accent); }
+.trophy-history { list-style:none; margin:0; padding:0 0 12px; }
+.trophy-history li { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); color:var(--muted); font-size:12px; }
+.trophy-history-mark { width:19px; text-align:center; font-size:15px; flex-shrink:0; }
+.trophy-history li>span:nth-child(2) { flex:1; min-width:0; }
+.trophy-history b { display:block; font-size:12px; font-weight:500; }
+.trophy-history small { display:block; font-size:10px; margin-top:3px; }
+.trophy-history em { font-style:normal; font-size:10px; white-space:nowrap; }
+.trophy-history li.ready { color:var(--trophy-ready); }.trophy-history li.claimed .trophy-history-mark { color:#5a9980; }
+.trophy-empty { grid-column:1/-1; text-align:center; padding:45px 12px; color:var(--muted); }
+.trophy-empty>span { font-size:38px; color:#b4a5d7; }.trophy-empty p { font-size:14px; margin:15px 0 20px; }
+.trophy-pagination { margin-top:24px; }.trophy-pagination .pill { min-height:44px; }
+body.dark .trophies-view { --trophy-tint:#3b3154; --trophy-ready:#cfb8ff; --trophy-surface:#25263ed9; }
+body.dark .trophy-entry.ready { border-color:#705a97; }body.dark .trophy-claim { border-color:#705a97; }body.dark .trophy-claim:hover { background:#4b3c68; }
+body.dark .trophy-receipt { background:#213d34; border-color:#3e6c55; color:#acdfbc; }
+@keyframes trophy-receipt-in { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:680px) {
+ .trophy-list { grid-template-columns:1fr; gap:12px; }.trophy-overview { padding:19px 17px 15px; border-radius:19px; }
+ .trophy-overview>div:not(.trophy-overall) { padding:0 15px; }.trophy-overview>div:first-child { padding-left:0; }
+ .trophy-overview strong { font-size:25px; }.trophy-overview strong small { font-size:12px; }
+ .trophy-entry { padding-top:16px; }.trophy-description { min-height:0; margin-bottom:14px; }
+ .trophy-claim { min-height:44px; }.trophy-categories { margin-right:-18px; padding-right:18px; }
+ .trophies-view .page-head h2 { font-size:24px; }.trophy-claim-all { font-size:12px; padding:9px 13px; }
+}
+@media(max-width:390px) {
+ .trophy-overview strong { font-size:23px; }.trophy-overview strong small { display:block; margin-top:5px; }
+ .trophy-overview>div:not(.trophy-overall) { padding:0 12px; }.trophy-overview>div:first-child { padding-left:0; }
+ .trophy-toolbar { gap:7px; }.trophy-toolbar select { width:116px; padding-left:11px; padding-right:6px; }
+ .trophy-entry-head h3 { font-size:15px; }.trophy-entry-state { padding:5px 6px; }
+}
+@media(prefers-reduced-motion:reduce) { .trophy-receipt { animation:none; }.trophy-claim { transition:none; } }
