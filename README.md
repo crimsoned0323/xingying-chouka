@@ -1,6 +1,6 @@
 # 星影抽卡
 
-[直接游玩星影抽卡](https://crimsoned0323.github.io/xingying-chouka/) · [GitHub 仓库](https://github.com/crimsoned0323/xingying-chouka)
+[直接游玩星影抽卡](https://xingying-chouka.pages.dev/) · [旧版 GitHub Pages 入口](https://crimsoned0323.github.io/xingying-chouka/) · [GitHub 仓库](https://github.com/crimsoned0323/xingying-chouka)
 
 一个可直接在浏览器中游玩的卡片收藏小游戏。无需注册游戏账号，进度保存在各自浏览器。
 
@@ -9,7 +9,7 @@
 - 59 个成就系列、253 个领奖阶段。
 - 卡包撕封、稀有登场、重复卡星尘、卡包保留与收藏。
 
-直接打开 `index.html` 即可本地游玩。线上版本使用 GitHub Pages，仓库更新后自动发布。
+直接打开 `index.html` 即可本地游玩。主要分享入口使用 Cloudflare Pages，旧版 GitHub Pages 仍可使用。
 
 ## 发布
 
@@ -23,7 +23,7 @@ GitHub 仓库地址名使用 `xingying-chouka`，中文项目名为“星影抽�
 
 可运行 `node build-pages.cjs --verify` 复查发布目录。通过 Cloudflare 官方 Wrangler 登录后，使用 `wrangler pages deploy .pages-dist --project-name xingying-chouka --branch main` 发布；最终项目名和网址以 Cloudflare 的实际发布结果为准。不要将仓库根目录直接上传，也不要上传账号配置、令牌或个人存档。
 
-当前构建适配已完成，Cloudflare 账号授权与首次发布待完成。GitHub 推送仍只自动更新 GitHub Pages，Cloudflare 需要另行发布。
+Cloudflare 首次发布已完成，正式网址为 https://xingying-chouka.pages.dev/ 。GitHub 推送仍只自动更新 GitHub Pages，更新 Cloudflare 时需重新构建并发布。
 
 ## 存档
 
