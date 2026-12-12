@@ -61,7 +61,7 @@ dialog.ur-entrance{position:fixed;inset:0;margin:auto;padding:0;width:min(820px,
 .entrance-halo:before{content:"";position:absolute;inset:-70%;background:conic-gradient(from 20deg,transparent 0deg 65deg,#d6b9f118 75deg,transparent 90deg 190deg,#b7dbf015 205deg,transparent 225deg 290deg,#ebcb9724 310deg,transparent 330deg);animation:entrance-orbit 28s linear infinite}
 .entrance-frame{position:relative;display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:0;min-height:465px}
 .entrance-portrait{position:relative;min-height:465px;background:#14111c;overflow:hidden}
-.entrance-portrait .art{height:100%;min-height:465px;border-radius:0;aspect-ratio:auto;background:linear-gradient(#252036,#15101f)}
+.entrance-portrait .art{position:absolute;z-index:0;inset:0;width:100%;height:100%;min-height:0;border-radius:0;aspect-ratio:auto;background:linear-gradient(#252036,#15101f)}
 .entrance-portrait .art img{height:100%;width:100%;animation:entrance-portrait 1.4s ease-out both}
 .entrance-portrait .art-number{display:none}.entrance-portrait:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#15101fbb,transparent 35%),linear-gradient(90deg,transparent 80%,#15101f66)}
 .entrance-rarity{position:absolute;z-index:1;bottom:22px;left:27px;color:#e6d1ff;font:italic 800 47px/1 Georgia,serif;letter-spacing:2px;text-shadow:0 0 22px #e3c6ff77}
@@ -109,3 +109,36 @@ dialog.ssr-entrance{width:min(780px,calc(100vw - 40px));border-color:#e7c27688;b
  .entrance-rarity{bottom:12px;left:24px;font-size:36px}.entrance-copy{padding:13px 25px 23px}.entrance-kicker{font-size:8px;letter-spacing:3px}.entrance-copy h2{font-size:26px;margin-top:8px}.entrance-jp{font-size:11px;margin-bottom:10px}.entrance-copy blockquote{margin:20px 0 11px}.entrance-translation{font-size:19px;line-height:1.7;margin-bottom:10px}.entrance-original{font-size:10px;margin-bottom:10px}.entrance-actions{padding-top:6px}
 }
 @media(prefers-reduced-motion:reduce){.ur-entrance,.ur-entrance::backdrop,.ur-entrance *{animation:none!important;transition:none!important}.market-offer:hover .market-pack-art{transform:none}}
+/* Batch results: browse in place, with reachable actions above the safe area. */
+#app.results-screen:has(.batch-results){max-width:1100px;min-height:100svh;padding:28px 24px calc(110px + env(safe-area-inset-bottom))}
+.batch-results{max-width:1000px;margin:auto}
+.batch-results .batch-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:0}
+.batch-eyebrow{font-size:11px;letter-spacing:3px;color:var(--accent)}
+.batch-heading h2{font-size:27px;line-height:1.3;margin:6px 0 0}
+.batch-total{flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.batch-total b{font-size:24px;color:var(--ink)}
+.batch-hint{font-size:12px;line-height:1.6;color:var(--muted);margin:12px 0 18px}
+.batch-progress{display:block;width:100%;height:5px;accent-color:var(--accent);margin:20px 0}
+.batch-results .batch-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;scroll-margin-top:16px}
+.batch-summary>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-size:12px;touch-action:manipulation}
+.batch-summary>button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.batch-summary>button .rarity{position:static;font-style:normal;font-size:10px;padding:3px 5px}.batch-summary>button b{font-variant-numeric:tabular-nums}
+.batch-results .result-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;max-width:none;margin:0}
+.batch-results .result-grid>.card{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;touch-action:manipulation;animation:none}
+.batch-results .card .art{width:100%;aspect-ratio:3/4;flex-shrink:0}
+.batch-results .card .art-number,.batch-results .card>p:not(.result-owned){display:none}
+.batch-results .card h3{font-size:15px;line-height:1.4;margin:10px 5px 5px}
+.batch-results .card .result-owned{font-size:10px;margin:0 5px 7px}.batch-results .card .attribute-chip{font-size:10px;line-height:1.5}
+.batch-results .card.back{aspect-ratio:3/4;min-height:0;justify-content:center;align-items:center;gap:10px;border-width:2px;background:radial-gradient(ellipse at 30% 20%,#c4b0ef55,transparent 60%),linear-gradient(145deg,#64539b,#9b86c5);box-shadow:inset 0 0 0 5px #ffffff12}
+.batch-results .card.back small{font-size:12px;letter-spacing:2px}.batch-results .card.back b{font-size:11px;opacity:.6;font-weight:400}
+.batch-actions{position:fixed;z-index:12;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;width:min(520px,calc(100% - 24px));padding:8px;border:1px solid var(--line);border-radius:24px;background:var(--panel);backdrop-filter:blur(16px);box-shadow:0 10px 36px var(--shadow)}
+.batch-actions button{min-height:48px;font-size:14px;touch-action:manipulation}.batch-actions .pill{flex:1;white-space:nowrap}.batch-actions .primary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1.5;min-width:0;width:auto;margin:0;padding:12px 22px;border-radius:17px}.batch-actions .primary span{font-size:19px}
+.result-more{display:block;min-height:46px;margin:24px auto 8px}.batch-end{font-size:11px;text-align:center;color:var(--muted);margin:18px 0}
+@media(max-width:600px){
+ #app.results-screen:has(.batch-results){padding:20px 14px calc(110px + env(safe-area-inset-bottom))}
+ .batch-heading h2{font-size:23px}.batch-eyebrow{font-size:10px}.batch-total b{font-size:21px}.batch-hint{font-size:11px}
+ .batch-results .result-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .batch-results .batch-summary{gap:6px}.batch-summary>button{flex:1 0 auto;min-height:44px;padding:7px 10px}
+ .batch-results .card h3{font-size:14px}.batch-results .card .count{font-size:10px;right:10px;top:10px;padding:4px 5px}
+ .batch-actions .primary{padding:12px 16px}.batch-actions button{font-size:13px}
+}
+@media(hover:none){.batch-results .card:hover{transform:none}.batch-results .card:active{transform:scale(.98)}}

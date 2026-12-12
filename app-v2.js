@@ -311,6 +311,7 @@ function tagsPage(){show('<h2>发现人物特色</h2>'+tagGroups('tag-filter'));
 function tagFacets(){const items=catalogTagInventory();return items.length?'<details class="tag-discovery" '+(selectedTags.length?'open':'')+'><summary><span>按人物特色探索</span><small>'+ (selectedTags.length?'已选 '+selectedTags.length+' 项':'属性 · 厂牌')+'</small></summary><div class="tag-facet-options">'+tagGroups('toggle-tag',items)+'</div></details>'+ (selectedTags.length?'<div class="selected-tags">'+selectedTags.map(id=>{const t=items.find(t=>t.id===id);return '<button data-action="toggle-tag" data-tag="'+esc(id)+'">'+esc(t?.label||id)+' ×</button>';}).join('')+'<button class="clear-tags" data-action="clear-tags">清除标签</button></div>':''):'';}
 
 function hero(p){return evidenceHero(p);}
+let resultTier='all',resultLimit=24;
 function resultEntries(){
  const done=state.pending.every(c=>c.revealed),groups=new Map(),entries=[];
  state.pending.forEach((value,index)=>{
@@ -319,12 +320,12 @@ function resultEntries(){
   const entry={value,index,person,batchCount:1};entries.push(entry);groups.set(value.id,entry);
  });
  if(done)entries.sort((a,b)=>TIERS.indexOf(b.person.rarity)-TIERS.indexOf(a.person.rarity)||a.index-b.index);
- return entries.slice(0,60);
+ return entries;
 }
 function resultSummary(){
  const counts=Object.fromEntries(TIERS.map(r=>[r,0]));
  state.pending.forEach(c=>{const rarity=BY_ID.get(c.id)?.rarity;if(rarity in counts)counts[rarity]++;});
- return `<div class="batch-summary" aria-label="本次全部卡片的品级统计">${TIERS.slice().reverse().map(r=>`<span><i class="rarity ${r}">${r}</i><b>${counts[r]}</b></span>`).join('')}</div>`;
+ return `<div class="batch-summary" role="group" aria-label="筛选本次结果的品级"><button data-action="result-tier" data-tier="all" aria-pressed="${resultTier==='all'}">全部 <b>${state.pending.length}</b></button>${TIERS.slice().reverse().filter(r=>counts[r]).map(r=>`<button data-action="result-tier" data-tier="${r}" aria-pressed="${resultTier===r}"><i class="rarity ${r}">${r}</i><b>${counts[r]}</b></button>`).join('')}</div>`;
 }
 function rareCeremony(rarity){
  return `<div class="rare-ceremony ${rarity}" aria-hidden="true"><i></i><b>${rarity}</b><small>${rarity==='UR'?'虹彩相遇':'金色相遇'}</small></div>`;
@@ -338,7 +339,7 @@ function presentEntrance(){
  entranceIndex=item.i;
  const p=BY_ID.get(item.c.id),q=p.profile?.quote,verified=q?.status==='verified'&&q.original&&q.translation&&sourceUrl(q.url),line=p.profile?.entranceLine,original=line?.kind==='original'&&line.text&&line.author,tag=attributesFor(p)[0],left=new Set(unplayedEntrances().map(x=>x.c.id)).size;
  entrance.classList.toggle('ssr-entrance',p.rarity==='SSR');
- entrance.innerHTML=`<div class="entrance-halo" aria-hidden="true"></div><div class="entrance-frame"><div class="entrance-portrait">${art(p,true)}<span class="entrance-rarity">${p.rarity}</span></div><div class="entrance-copy"><span class="entrance-kicker">${p.rarity==='UR'?'ULTRA RARE':'SUPER SUPER RARE'}</span><h2 id="entrance-name">${esc(p.name)}</h2><p class="entrance-jp">${esc(p.jp||p.en||'')}</p>${tag?`<span class="entrance-attribute">${esc(tag.label)}</span>`:''}${verified?`<blockquote><p class="entrance-translation">「${esc(q.translation)}」</p><p class="entrance-original" lang="ja">${esc(q.original)}</p><footer>— ${esc(q.author)}</footer></blockquote>`:original?`<blockquote><p class="entrance-translation">${esc(line.text)}</p><footer>— ${esc(line.author)}</footer></blockquote>`:''}<div class="entrance-actions"><button class="entrance-continue" data-action="entrance-next">${left>1?'继续 · 还有 '+(left-1)+' 位':'收下这份相遇'} <span>→</span></button>${left>1?'<button class="entrance-skip" data-action="entrance-skip">跳过余下登场</button>':''}</div></div></div>`;
+ entrance.innerHTML=`<div class="entrance-halo" aria-hidden="true"></div><div class="entrance-frame"><div class="entrance-portrait">${art(p,true,{fill:true})}<span class="entrance-rarity">${p.rarity}</span></div><div class="entrance-copy"><span class="entrance-kicker">${p.rarity==='UR'?'ULTRA RARE':'SUPER SUPER RARE'}</span><h2 id="entrance-name">${esc(p.name)}</h2><p class="entrance-jp">${esc(p.jp||p.en||'')}</p>${tag?`<span class="entrance-attribute">${esc(tag.label)}</span>`:''}${verified?`<blockquote><p class="entrance-translation">「${esc(q.translation)}」</p><p class="entrance-original" lang="ja">${esc(q.original)}</p><footer>— ${esc(q.author)}</footer></blockquote>`:original?`<blockquote><p class="entrance-translation">${esc(line.text)}</p><footer>— ${esc(line.author)}</footer></blockquote>`:''}<div class="entrance-actions"><button class="entrance-continue" data-action="entrance-next">${left>1?'继续 · 还有 '+(left-1)+' 位':'收下这份相遇'} <span>→</span></button>${left>1?'<button class="entrance-skip" data-action="entrance-skip">跳过余下登场</button>':''}</div></div></div>`;
  document.body.classList.add('ur-presenting');entrance.showModal();document.querySelector('[data-action="entrance-next"]')?.focus?.();
 }
 function dismissEntrance(skip=false){
@@ -346,16 +347,17 @@ function dismissEntrance(skip=false){
  // Multiple copies of one person in a batch share one entrance.
  for(const c of state.pending)if(c.id===id||(skip&&c.revealed&&hasEntrance(BY_ID.get(c.id))))c.entranceSeen=true;
  commit();entrance.close();document.body.classList.remove('ur-presenting');entranceIndex=-1;
- presentEntrance();if(!entrance.open)document.querySelector('.next-button, .result-actions button')?.focus?.();
+ presentEntrance();if(!entrance.open)document.querySelector('.next-button, .batch-actions .primary, .result-actions button')?.focus?.();
 }
 entrance?.addEventListener('cancel',e=>{e.preventDefault();dismissEntrance();});
 function results(){
- const n=state.pending.length,opened=state.pending.filter(c=>c.revealed).length,done=opened===n,visibleCount=done?new Set(state.pending.map(c=>c.id)).size:n;
+ const n=state.pending.length,opened=state.pending.filter(c=>c.revealed).length,done=opened===n;
  if(focus>=0&&state.pending[focus]){
   const p=BY_ID.get(state.pending[focus].id),effect=revealEffect===p.rarity?revealEffect:'';
   return `<div class="reveal-toolbar"><button class="pill" data-action="grid">${n>1?'返回总览':'返回'}</button><span>${focus+1} / ${n}</span><button class="pill" data-action="reveal-all">${done?'查看全部':'跳过'}</button></div>${effect?rareCeremony(effect):''}<div class="single-result ${effect?'celebrate-'+effect:''}">${hero(p)}<div class="result-next-rail"><button class="favorite-orbit" data-action="favorite" data-id="${p.id}" aria-label="${state.favorites.includes(p.id)?'取消收藏':'收藏这张卡'}" aria-pressed="${state.favorites.includes(p.id)}">${state.favorites.includes(p.id)?'♥':'♡'}</button><button class="next-button" data-action="${done?'again':'next'}" aria-label="${done?'下一包':'下一张'}"><svg viewBox="0 0 48 64" aria-hidden="true" focusable="false"><path d="m14 10 22 22-22 22"/></svg><span>${done?'下一包':'下一张'}</span></button></div></div>`;
  }
- return `<div class="page-head result-head"><button class="pill" data-action="return-stage">返回开包</button><span>${opened} / ${n}</span><button class="pill" data-action="reveal-all" ${done?'disabled':''}>跳过</button></div>${done?resultSummary():''}${visibleCount>60?`<p class="results-note">显示${done?'品级最高的 60 位人物':'前 60 张'}，其余结果也已收入图鉴。</p>`:''}<div class="result-grid">${resultEntries().map(({value:c,index:i,person:p,batchCount})=>c.revealed?card(p,true,{batchCount}):`<button class="card back" data-action="reveal" data-index="${i}" aria-label="揭晓第${i+1}张卡"><span>✦</span><small>HOSHI COLLECTION</small></button>`).join('')}</div><div class="result-actions"><button class="primary" data-action="${done?'again':'next'}">${done?'下一包':'逐张揭晓'}</button></div>`;
+ const entries=resultEntries(),filteredEntries=done&&resultTier!=='all'?entries.filter(e=>e.person.rarity===resultTier):entries,shown=filteredEntries.slice(0,resultLimit);
+ return `<section class="batch-results" aria-labelledby="batch-title"><header class="batch-heading"><div><span class="batch-eyebrow">本次相遇</span><h2 id="batch-title">${done?'已收入图鉴':'揭晓你的卡牌'}</h2></div><span class="batch-total"><b>${done?n:opened}</b> / ${n} 张</span></header><p class="batch-hint">${done?`${entries.length} 位人物 · 重复卡已合并 · 点击卡片查看详情`:'轻点卡背即可翻开，也可以一次揭晓全部'}</p>${done?resultSummary():`<progress class="batch-progress" max="${n||1}" value="${opened}" aria-label="揭晓进度"></progress>`}<div class="result-grid">${shown.map(({value:c,index:i,person:p,batchCount})=>c.revealed?card(p,false,{batchCount}):`<button class="card back" data-action="reveal-grid" data-index="${i}" aria-label="揭晓第${i+1}张卡"><span>✦</span><small>轻点揭晓</small><b>${i+1}</b></button>`).join('')||'<p class="empty">本次没有该品级卡牌</p>'}</div>${filteredEntries.length>shown.length?`<button class="pill result-more" data-action="result-more">继续查看 · 还有 ${filteredEntries.length-shown.length} ${done?'位':'张'}</button>`:''}<p class="batch-end">已展示 ${shown.length} / ${filteredEntries.length} ${done?'位人物':'张卡牌'}</p><div class="batch-actions">${done?'<button class="pill" data-action="nav" data-page="collection">查看图鉴</button><button class="primary" data-action="again">返回开包 <span>→</span></button>':'<button class="pill" data-action="next">逐张查看</button><button class="primary" data-action="reveal-all">全部揭晓 <span>✦</span></button>'}</div></section>`;
 }
 function filtered(){return PEOPLE.filter(p=>{
  const owned=!!state.counts[p.id];if(filter==='owned'&&!owned||filter==='favorites'&&(!owned||!state.favorites.includes(p.id))||tier!=='all'&&p.rarity!==tier)return false;
@@ -531,7 +533,7 @@ function commitFeature(next){
  try{persistState(next);}catch{throw new Error('存档未能保存，本次操作未生效');}
  state=next;
 }
-function render(){clearTimeout(marketTimer);document.body.classList.toggle('dark',state.dark);app.classList.toggle('home-screen',page==='home');app.classList.toggle('results-screen',page==='results');app.classList.toggle('market-screen',page==='market');app.classList.toggle('eleven-screen',page==='lineup');app.innerHTML=(page==='results'?'':header())+({home,results,collection,trophies,market,lineup:eleven}[page]||home)()+dock()+nav();if(page==='market')marketTimer=setTimeout(tickMarket,1000);}
+function render(){clearTimeout(marketTimer);document.body.classList.toggle('dark',state.dark);app.classList.toggle('home-screen',page==='home');app.classList.toggle('results-screen',page==='results');app.classList.toggle('market-screen',page==='market');app.classList.toggle('eleven-screen',page==='lineup');app.innerHTML=(page==='results'?'':header())+({home,results,collection,trophies,market,lineup:eleven}[page]||home)()+(page==='lineup'||page==='results'?'':dock())+(page==='results'&&focus<0?'':nav());if(page==='market')marketTimer=setTimeout(tickMarket,1000);}
 function show(content,controls=''){modal.innerHTML=`<div class="modal-controls">${controls}<button class="round close" data-action="close" aria-label="关闭">×</button></div>${content}`;if(!modal.open)modal.showModal();}
 function credits(p){const x=selectedArt(p);if(x?.custom)return '<p class="credits">当前显示用户自定义肖像，仅保存在当前浏览器，未经过资料库审核。其作者与使用许可由上传者确认，不沿用资料库原图的署名或许可。</p>';if(x?.rightsStatus==='unverified')return '<p class="credits">人物资料头像 · <a href="'+sourceUrl(x.filePage)+'" target="_blank" rel="noopener noreferrer">来源记录</a> · <a href="'+sourceUrl(x.url)+'" target="_blank" rel="noopener noreferrer">原始头像</a><br>版权归原权利人，授权状态未核实；作为本地人物资料使用。姓名匹配与画面内容已检查。</p>';return x?`<p class="credits">肖像：${esc(x.author||'见原文件')} · <a href="${url(x.licenseUrl)||url(x.filePage)}" target="_blank" rel="noopener">${esc(x.license||'许可见来源')}</a> · <a href="${url(x.filePage)}" target="_blank" rel="noopener">原始文件</a><br>缩略图按卡框裁切展示，原图未修改。用于人物识别与收藏，不代表本人为游戏背书。</p>`:'<p class="sub">肖像仍在补充中。</p>';}
 function chooseArt(id){const p=BY_ID.get(id);if(!p)return;const items=artGallery(p),pref=state.cardArt?.[id]||{source:state.portraits[id]?'custom':'default',fit:'cover',position:30};show(`<h2>${esc(p.name)} · ${p.rarity==='UR'?'典藏卡面':'肖像设置'}</h2><p class="sub">选择已审核的卡面，或使用你有权使用的普通着装写真。卡面偏好随存档保存。</p><div class="art-options">${items.map((x,i)=>`<button class="art-option ${photo(p)===x.localPath?'selected':''}" data-action="select-art" data-id="${id}" data-source="${x.sha256||'default'}"><img src="${esc(x.localPath)}" alt="${esc(p.name)}候选卡面${i+1}"><span>${esc(x.artLabel||'已审核肖像 '+(i+1))}</span></button>`).join('')}${state.portraits[id]?`<button class="art-option ${selectedArt(p)?.custom?'selected':''}" data-action="select-art" data-id="${id}" data-source="custom"><img src="${esc(state.portraits[id])}" alt="我的卡面"><span>我的写真</span></button>`:''}</div>${items.length<2?'<p class="sub">该人物目前没有多张审核通过的图库照片；不会拿未审核图片填充候选。</p>':''}<div class="art-adjust"><label>画面展示<select id="art-fit" data-id="${id}"><option value="cover" ${pref.fit==='cover'?'selected':''}>铺满卡框</option><option value="contain" ${pref.fit==='contain'?'selected':''}>保留完整照片</option></select></label><label>画面重心<input id="art-position" data-id="${id}" type="range" min="0" max="100" value="${pref.position}"></label></div><div class="art-preview">${art(p,true)}</div>${credits(p)}<label class="upload-label">添加自己的非裸露写真<input type="file" id="portrait" data-id="${id}" accept="image/jpeg,image/png,image/webp"></label><button class="pill" data-action="detail" data-id="${id}">返回人物卡</button>`);}
@@ -593,7 +595,7 @@ function openPack(id=null,all=false){
  const allButton=document.querySelector('[data-action="open-all"]');if(allButton)allButton.disabled=true;
  let finished=false;
  const finish=()=>{
-  if(finished)return;finished=true;finishOpening=null;busy=false;page='results';focus=-1;
+  if(finished)return;finished=true;finishOpening=null;busy=false;page='results';focus=-1;resultTier='all';resultLimit=24;
   if(!bulk&&(single||state.pending.length===1))reveal(0);else{render();presentEntrance();}
   const notes=[];
   if(state.level>beforeLevel)notes.push(`Lv.${state.level} · 宝箱 +${state.chests-beforeChests}`);
@@ -605,9 +607,9 @@ function openPack(id=null,all=false){
  finishOpening=finish;
  setTimeout(finish,window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:document.querySelector('.pack')?850:0);
 }
-function returnToStage(){state.pending=[];commit();focus=-1;page='home';render();window.scrollTo({top:0});}
+function returnToStage(){resultTier='all';resultLimit=24;state.pending=[];commit();focus=-1;page='home';render();window.scrollTo({top:0});}
 function holdKind(kind,held){if(!Object.hasOwn(PACK_ART,kind))return;const next={...state,packs:state.packs.map(p=>p.kind===kind?{...p,held}:p)};commit(next);render();}
-function reveal(i){if(!state.pending[i])return;const fresh=!state.pending[i].revealed,rarity=BY_ID.get(state.pending[i].id).rarity;state.pending[i].revealed=true;if(fresh&&hasEntrance(BY_ID.get(state.pending[i].id))&&state.pending[i].entranceSeen!==true)state.pending[i].entranceSeen=false;commit();focus=i;revealEffect=fresh&&['SSR','UR'].includes(rarity)?rarity:'';tone(!!revealEffect);render();revealEffect='';presentEntrance();}
+function reveal(i,{inGrid=false}={}){if(!state.pending[i])return;const fresh=!state.pending[i].revealed,rarity=BY_ID.get(state.pending[i].id).rarity;state.pending[i].revealed=true;if(fresh&&hasEntrance(BY_ID.get(state.pending[i].id))&&state.pending[i].entranceSeen!==true)state.pending[i].entranceSeen=false;commit();focus=inGrid?-1:i;revealEffect=fresh&&['SSR','UR'].includes(rarity)?rarity:'';tone(!!revealEffect);render();revealEffect='';presentEntrance();}
 function download(content,name){const u=URL.createObjectURL(new Blob([content],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 let detailRequestEpoch=0;
 function withDetails(id,run){const p=BY_ID.get(id),epoch=detailRequestEpoch;if(!p?.detailFile||!window.HoshiDetails)return run();toast('正在读取资料…');window.HoshiDetails.load(p.detailFile).then(rows=>{const full=rows.get(id);if(!full)throw new Error('未找到人物资料');Object.assign(p,full);delete p.detailFile;if(epoch===detailRequestEpoch){run();toast('资料已加载');}}).catch(()=>{if(epoch===detailRequestEpoch)toast('资料加载失败，请重试');});}
@@ -662,6 +664,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
  case 'market-bulk-buy':{const kind=document.querySelector('#bulk-kind').value,count=Number(document.querySelector('#bulk-count').value),offer=bulkOffers.find(item=>item.kind===kind);if(!offer)throw new Error('请重新选择卡包');commitFeature(HoshiGame.buyPack(state,kind,count,{source:offer.source,slot:offer.slot,people:activePool()}));modal.close();render();toast(`${count} 包${PACK_ART[kind].name}已放入托盘`);break;}
  case 'bulk-max':{const kind=document.querySelector('#bulk-kind').value,cost=bulkOffers.find(offer=>offer.kind===kind)?.cost||Infinity;document.querySelector('#bulk-count').value=String(Math.min(999,Math.floor(state.dust/cost),Math.max(0,100000-state.packs.length)));updateBulkTotal();break;}
  case 'reveal':reveal(Number(b.dataset.index));break;
+ case 'reveal-grid':reveal(Number(b.dataset.index),{inGrid:true});break;
+ case 'result-tier':if(b.dataset.tier==='all'||TIERS.includes(b.dataset.tier)){resultTier=b.dataset.tier;resultLimit=24;render();document.querySelector('.batch-summary')?.scrollIntoView({block:'start'});document.querySelector('[data-action="result-tier"][aria-pressed="true"]')?.focus({preventScroll:true});}break;
+ case 'result-more':{const previous=resultLimit;resultLimit+=24;render();document.querySelectorAll('.result-grid>.card')[previous]?.focus({preventScroll:true});break;}
  case 'next':{const i=state.pending.findIndex(c=>!c.revealed);if(i>=0)reveal(i);else returnToStage();break;}
  case 'reveal-all':state.pending.forEach(c=>{if(!c.revealed&&hasEntrance(BY_ID.get(c.id))&&c.entranceSeen!==true)c.entranceSeen=false;c.revealed=true;});commit();focus=-1;render();tone(true);presentEntrance();break;
  case 'grid':focus=-1;render();break;
