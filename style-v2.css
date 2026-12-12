@@ -830,3 +830,33 @@ dialog .modal-controls .close { position:static; float:none; margin-left:auto; f
 /* Let the detail photo keep its own proportions: full width, no side bars or head crop. */
 .compact-profile.long-card .hero-photo .art:has(img) { display:block; aspect-ratio:auto; height:auto; max-height:none; }
 .hero-card.long-card .hero-photo .art img { display:block; position:static; width:100%; height:auto; max-height:none; }
+/* One-screen card overview; full photos and attribute explanations open on demand. */
+#modal:has(.overview-card) { width:min(680px,calc(100vw - 16px)); padding:16px; max-height:calc(100dvh - 20px); }
+#modal:has(.overview-card) .modal-controls { margin-bottom:8px; min-height:36px; }
+#modal:has(.overview-card) .modal-controls .round { width:36px; height:36px; }
+#modal .detail:has(.overview-card) { width:100%; }
+.overview-card { display:block; width:100%; padding:18px; border-radius:18px; }
+.overview-header { display:flex; align-items:flex-start; gap:20px; }
+.overview-photo { position:relative; flex:none; max-width:30%; }
+.overview-photo .art,.hero-card.UR .overview-photo .art { display:block; width:auto; height:auto; aspect-ratio:auto; max-height:none; background:transparent; border-radius:10px; }
+.overview-photo .art img { display:block; width:auto; height:170px; max-width:100%; object-fit:contain!important; border-radius:10px; }
+.overview-photo .art-number { display:none; }.overview-photo .image-expand { width:26px; height:26px; font-size:17px; right:4px; bottom:4px; }
+.overview-identity { flex:1; min-width:0; }.overview-identity .name-row { gap:8px; align-items:center; }.overview-identity h2 { font-size:22px; margin:0; line-height:1.3; }.overview-identity .identity { font-size:11px; margin:5px 0 12px; }
+.overview-identity dl { display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; margin:0; }.overview-identity dl>div { min-width:0; }.overview-identity dt { font-size:11px; color:var(--muted); margin-bottom:3px; }.overview-identity dd { font-size:13px; font-weight:600; line-height:1.4; margin:0; overflow-wrap:anywhere; }
+.overview-section { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }.overview-section h3 { font-size:12px; margin:0 0 9px; }.overview-section h3 small { color:var(--muted); font-weight:400; margin-left:6px; }
+.overview-tags,.overview-labels { display:flex; flex-wrap:wrap; gap:7px; }
+.overview-attribute { display:flex; align-items:center; gap:7px; padding:7px 9px; min-height:32px; border:1px solid #bca5e155; background:#9777c00c; border-radius:8px; font-size:11px; line-height:1.4; text-align:left; max-width:100%; }.overview-attribute span { overflow-wrap:anywhere; }.overview-attribute b { font-size:10px; color:#9671b9; }.overview-attribute.special-SSR b { color:#ad853c; }.overview-attribute.special-UR b { color:#b67bc9; }.overview-attribute.special-R b { color:#548bac; }
+.overview-labels>span { border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }.overview-note { font-size:10px; color:var(--muted); margin:12px 0 0; }
+#modal:has(.overview-card) .detail-actions { margin:10px auto 0; }#modal:has(.overview-card) .detail-actions .pill { padding:7px 15px; min-height:32px; font-size:12px; }
+@media(max-width:600px) {
+ #modal:has(.overview-card) { padding:10px; }.overview-card { padding:12px; }.overview-header { gap:12px; }.overview-photo .art img { height:134px; }
+ .overview-identity h2 { font-size:18px; }.overview-identity .identity { font-size:10px; margin:3px 0 8px; }.overview-identity dl { gap:8px 6px; }.overview-identity dt { font-size:10px; }.overview-identity dd { font-size:11px; }
+ .overview-tags,.overview-labels { gap:5px; }.overview-section { margin-top:11px; padding-top:9px; }.overview-attribute { padding:6px 7px; font-size:10px; gap:5px; }.overview-labels>span { padding:4px 6px; font-size:10px; }
+}
+@media(max-height:680px) { .overview-photo .art img { height:110px; }.overview-card { padding:10px; }.overview-section { margin-top:8px; padding-top:8px; }.overview-identity dl { gap:5px; }.overview-note { margin-top:8px; } }
+#modal .hero-card.overview-card { max-width:none; width:100%; margin:0; }
+.overview-photo { width:114px; }.overview-photo .art img { position:static; width:100%; height:auto; max-height:180px; }
+.overview-card { background:var(--panel); }.overview-card.UR { background:linear-gradient(145deg,#fff9fdf2,#f9f6fff5,#f2fcfff2); border:1px solid #dac5ef; }
+@media(max-width:600px) { .overview-photo { width:88px; }.overview-photo .art img { height:auto; max-height:140px; } }
+@media(max-height:680px) { .overview-photo { width:74px; }.overview-photo .art img { height:auto; max-height:112px; } }
+.overview-photo .image-expand { position:absolute; }

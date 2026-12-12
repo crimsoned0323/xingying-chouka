@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),{boot}=require('./test-support/ui-fixture.cjs'),runtime=require('./build-runtime.cjs'),builder=require('./build-pages.cjs');
+const {full}=runtime.prepare(builder.sourceData()),people=full.filter(p=>['Q9305078','Q2426408'].includes(p.id));
+const app=boot({},{data:{precomputed:1,meta:{},themes:[],people}});
+app.read('state.counts.Q9305078=1;state.bestEleven[0]="Q9305078";');
+const before=app.read('JSON.stringify(state)');app.click('detail',{id:'Q9305078'});
+let html=app.elements.get('#modal').innerHTML;assert.match(html,/overview-card/);assert.doesNotMatch(html,/card-overflow|compact-profile/);
+const p=people.find(p=>p.id==='Q9305078');
+assert.equal((html.match(/data-action="detail-attribute"/g)||[]).length,p.specialAttributes.length);
+for(const label of p.biography.labels)assert(html.includes(label.value),'all label names stay visible');
+app.click('detail-attribute',{id:p.id,index:'0'});assert(app.elements.get('#modal').innerHTML.includes(p.specialAttributes[0].detail));assert.match(app.elements.get('#modal').innerHTML,/返回人物卡/);
+app.click('detail',{id:'Q2426408'});html=app.elements.get('#modal').innerHTML;assert.match(html,/未知？/);assert.doesNotMatch(html,/data-action="detail-attribute"|data-action="score"|data-action="photo"/);
+app.click('eleven-slot',{slot:'0'});assert.doesNotMatch(app.elements.get('#modal').innerHTML,/移除此位置卡牌/);
+assert.equal(app.read('JSON.stringify(state)'),before);
+console.log('PASS overview retains every attribute and label, opens explanations, conceals unowned facts and never changes collection or lineup.');
