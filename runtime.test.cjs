@@ -27,7 +27,7 @@ for(const app of [fast,legacy])for(const [id,line] of Object.entries(newSsrLines
 }
 for(const app of [fast,legacy]){
  assert.equal(app.read("BY_ID.get('Q3275477').rarity"),'UR');
- assert.equal(app.read("attributesFor(BY_ID.get('Q3275477'))[0].label"),'上古大神');
+ assert.equal(app.read("attributesFor(BY_ID.get('Q3275477'))[0].label"),'韩姓作家实名推荐');
  app.read("state.pending=[{id:'Q3275477',revealed:true,entranceSeen:false}];page='results';presentEntrance();");
  const entrance=app.elements.get('#ur-entrance');
  assert.equal(entrance.open,true);assert.equal(entrance.classList.contains('ssr-entrance'),false);
