@@ -129,7 +129,7 @@
   }
   const sameCap=level=>level>=100?50:level>=50?30:level>=20?20:10;
   function fresh(){
-    return {version:2,counts:{},duplicateCredits:{},favorites:[],portraits:{},cardArt:{},total:0,dust:0,pity:0,pitySR:0,pityUR:0,urSeen:false,
+    return {version:2,counts:{},duplicateCredits:{},favorites:[],portraits:{},cardArt:{},bestEleven:Array(11).fill(null),total:0,dust:0,pity:0,pitySR:0,pityUR:0,urSeen:false,
       dark:false,sound:false,mode:1,revealMode:'single',currentPackKind:'basic',pending:[],exchanges:0,
       packs:Array.from({length:10},(_,i)=>({id:i+1,kind:'basic',held:false})),packSeq:10,
       xp:0,level:1,chests:0,lastChestReward:null,giftAt:0,marketClaimAt:0,level50URClaimed:false,
@@ -163,7 +163,26 @@
     }
     if(state.packSeq===undefined&&Array.isArray(state.packs))next.packSeq=Math.max(0,...state.packs.map(pack=>Number(pack.id)||0));
     if(state.urSeen===undefined)next.urSeen=people.some(person=>(person.rarity==='UR'||person.legacyRating?.rarity==='UR')&&next.counts?.[person.id]>0);
-    return identity?.migrateSave(next,people)||next;
+    const migrated=identity?.migrateSave(next,people)||next;
+    migrated.bestEleven=normalizeEleven(migrated.bestEleven,migrated.counts,people);
+    return migrated;
+  }
+  function normalizeEleven(slots,counts,people=[]){
+    const seen=new Set(),known=new Set(people.map(p=>String(p.id)));
+    return Array.from({length:11},(_,i)=>{
+      const raw=Array.isArray(slots)?slots[i]:null;
+      if(typeof raw!=='string')return null;
+      const id=identity?.canonicalId(raw)||raw;
+      if(!counts?.[id]||known.size&&!known.has(id)||seen.has(id))return null;
+      seen.add(id);return id;
+    });
+  }
+  function setEleven(state,slot,id,people){
+    if(!Number.isInteger(slot)||slot<0||slot>10)throw Error('请选择有效位置');
+    const next=normalize(state,people);
+    if(id!==null&&(!people.some(p=>p.id===id)||!next.counts[id]))throw Error('只能选择已获得的卡牌');
+    next.bestEleven=next.bestEleven.map(current=>id&&current===id?null:current);
+    next.bestEleven[slot]=id;return next;
   }
   function valid(raw,people){
     try{
@@ -405,5 +424,5 @@
     economy:'随机十连100星尘；三种轮换主题十连100，仅使用预期重复回报不超过90的主题。自选主题十连150，只有N/R的30；高价值主题按预期回报的110%向上取整至10定价。单卡20/50/150/400/1200，仅可兑换未获得人物。全部兑换不加经验。免费货架每8分钟刷新6包，普通/蓝/紫/金权重30/12/6/2。',
     level50:'首次达到 Lv.50 自动发放 1 个 UR 典藏包，必得 1 张 UR，整份存档只发放一次；已有 Lv.50 及以上存档补发一次。仓库满时保留奖励资格，腾出位置后发放。当前卡池没有 UR 时不消耗该包，不降级出卡。'
   });
-  return {ODDS,ODDS_LIMIT,VALUE,COST,EXP,PITY,PACK_TYPES,CHEST_ODDS,CHEST_WEIGHTS,SHELF_WEIGHTS,FREE_INTERVAL,FREE_PACKS,TEN_COST,SHELF_INTERVAL,SHOP_PACKS,metadata,configureThemes,themeKinds,packInfo,canOpenPack,tenReturn,pickThemePrice,shopOffers,shelfKinds,sameCap,fresh,normalize,valid,levelOdds,odds,pityLeft,roll,draw,grantLevelReward,addPacks,holdPack,claimFree,refreshMarket,claimShelf,goldNeed,claimGold,openInventoryPack,openChest,openAllChests,recyclePlan,recycle,buy,buyPack};
+  return {ODDS,ODDS_LIMIT,VALUE,COST,EXP,PITY,PACK_TYPES,CHEST_ODDS,CHEST_WEIGHTS,SHELF_WEIGHTS,FREE_INTERVAL,FREE_PACKS,TEN_COST,SHELF_INTERVAL,SHOP_PACKS,metadata,configureThemes,themeKinds,packInfo,canOpenPack,tenReturn,pickThemePrice,shopOffers,shelfKinds,sameCap,fresh,normalize,normalizeEleven,setEleven,valid,levelOdds,odds,pityLeft,roll,draw,grantLevelReward,addPacks,holdPack,claimFree,refreshMarket,claimShelf,goldNeed,claimGold,openInventoryPack,openChest,openAllChests,recyclePlan,recycle,buy,buyPack};
 });

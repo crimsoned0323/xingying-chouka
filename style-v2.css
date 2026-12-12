@@ -777,9 +777,19 @@ body.dark .result-next-rail .next-button { color:#c5b5f4; }
 
 /* Keep card dialogs within the viewport, including long labels and source strings. */
 .compact-profile.long-card .hero-photo .art { aspect-ratio:1.32; max-height:330px; }
-.compact-profile.long-card .hero-body { display:flex; flex-direction:column; min-height:560px; }
+.compact-profile.long-card .hero-body { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:38px 24px 164px minmax(0,1fr) 148px; height:610px; min-height:0; overflow:hidden; }
+.compact-profile .hero-body>.name-row { grid-row:1; min-height:0; overflow-y:auto; }
+.compact-profile .hero-body>.identity { grid-row:2; margin:0; min-height:0; overflow-y:auto; }
+.compact-profile .hero-body>.card-basics { grid-row:3; }
+.compact-profile .hero-body>.special-attributes { grid-row:4; }
+.compact-profile .hero-body>.label-history { grid-row:5; }
+.compact-profile .hero-body>.long-section { min-height:0; max-height:100%; overflow-y:auto; overflow-x:hidden; padding-right:5px; scrollbar-width:thin; scrollbar-color:#a797c388 transparent; }
+.compact-profile .hero-body>.long-section:focus-visible { outline:2px solid var(--card-accent,#9670df); outline-offset:-2px; }
+.compact-profile .hero-body>.long-section>h3 { position:sticky; top:-13px; z-index:2; padding:7px 0; margin-top:-7px; background:#f8f7ff; }
+body.dark .compact-profile .hero-body>.long-section>h3 { background:#2b293a; }
+@media(max-width:600px) { .compact-profile.long-card .hero-body { height:640px; grid-template-rows:42px 26px 184px minmax(0,1fr) 154px; } }
 .compact-profile .hero-body>.name-row,.compact-profile .hero-body>.identity,.compact-profile .long-section { flex-shrink:0; }
-.compact-profile .label-history { margin-top:auto; }
+.compact-profile .label-history { margin-top:0; }
 .compact-profile .label-tags { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .compact-profile .label-chip { display:flex; align-items:center; min-height:36px; padding:6px 9px; font-size:11px; }
 .card-overflow { margin-top:8px; min-width:0; }

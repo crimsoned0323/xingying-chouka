@@ -44,7 +44,7 @@ const badge=p=>`<span class="rarity ${p.rarity}">${p.rarity==='UNRATED'?'待评�
 function card(p,reveal=false,{concealed=false}={}){return `<button class="card ${p.rarity} ${reveal?'reveal':''} ${concealed?'undiscovered':''}" data-action="${concealed?'catalog-detail':'detail'}" data-id="${p.id}" aria-label="查看${esc(p.name)}${concealed?'，未获得':''}">${art(p)}${badge(p)}<span class="count">${state.favorites.includes(p.id)?'♥ ':''}${state.counts[p.id]?'×'+state.counts[p.id]:'未获得'}</span><h3>${esc(p.name)}</h3><p>${esc(p.jp||p.en||'')}</p>${concealed?'':cardTags(p)}</button>`;}
 function tone(rare=false){if(!state.sound)return;try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),g=c.createGain();g.connect(c.destination);g.gain.setValueAtTime(.035,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);[0,.09,.18].forEach((t,i)=>{const o=c.createOscillator();o.frequency.value=(rare?660:440)*[1,1.25,1.5][i];o.connect(g);o.start(c.currentTime+t);o.stop(c.currentTime+.55);});setTimeout(()=>c.close(),700);}catch{}}
 function header(){return `<header><span class="header-spacer" aria-hidden="true"></span><div class="brand"><h1><em>星影</em>图鉴</h1><p>把喜欢的人物，珍藏成卡片</p></div><button class="round" data-action="sound" aria-label="${state.sound?'关闭':'开启'}音效">${state.sound?'♫':'♩'}</button></header>`;}
-function nav(){return `<nav class="nav" aria-label="主导航">${[['home','⌂ 主页'],['collection','▦ 图鉴'],['trophies','♧ 奖杯'],['market','✧ 市场']].map(([id,label])=>`<button data-action="nav" data-page="${id}" class="${page===id||page==='results'&&id==='home'?'active':''}">${label}</button>`).join('')}</nav>`;}
+function nav(){return `<nav class="nav" aria-label="主导航">${[['home','⌂ 主页'],['collection','▦ 图鉴'],['trophies','♧ 奖杯'],['market','✧ 市场']].map(([id,label])=>`<button data-action="nav" data-page="${id}" class="${page===id||page==='results'&&id==='home'||page==='lineup'&&id==='collection'?'active':''}">${label}</button>`).join('')}</nav>`;}
 function dock(){return `<div class="dock"><button class="round" data-action="settings" aria-label="设置与存档">⚙</button></div>`;}
 const packName=pack=>HoshiGame.PACK_TYPES?.[pack.kind]?.name||(pack.kind==='ten'?'十连包':'基础包');
 const PACK_ART={basic:{name:'星影包',symbol:'✦',line:'N · R · SR · SSR · UR',design:'comet'},normal3:{name:'三重星轨',symbol:'✧',line:'3 CARDS',design:'orbit'},normal5:{name:'五星相逢',symbol:'✶',line:'5 CARDS',design:'bloom'},rare3:{name:'蓝晶秘藏',symbol:'◇',line:'3 CARDS · R+',design:'crystal'},superRare:{name:'棱镜之约',symbol:'✧',line:'1 CARD · SR+',design:'prism'},gold:{name:'鎏金典藏',symbol:'☀',line:'1 CARD · SSR',design:'crown'},ten:{name:'虹光十连',symbol:'▱',line:'10 CARDS · SSR+',design:'fan'},ur:{name:'UR 典藏',symbol:'✵',line:'LV.50 · GUARANTEED UR',design:'aurora'}};
@@ -250,21 +250,21 @@ function specialAttributesHtml(p,{links=true,compact=false}={}){
  if(!items.length)return '';
  const render=t=>'<details class="special-attribute special-'+t.rarity+'"><summary><b>'+t.rarity+'</b><span>'+esc(t.label)+'</span></summary><p>'+esc(t.detail)+'</p><small>'+esc(t.status)+' · '+esc(t.rule)+'</small>'+(links?'<div>'+t.sourceUrls.map((s,i)=>'<a href="'+sourceUrl(s)+'" target="_blank" rel="noopener noreferrer">依据 '+(i+1)+' ↗</a>').join(' ')+'</div>':'')+'</details>';
  const visible=compact?items.slice(0,3):items,extra=compact?items.slice(3):[];
- return '<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="special-grid">'+visible.map(render).join('')+'</div>'+(extra.length?'<details class="card-overflow"><summary><span class="more-label">其余 '+extra.length+' 项属性</span><span class="less-label">收起属性</span></summary><div class="special-grid">'+extra.map(render).join('')+'</div></details>':'')+'</section>';
+ return '<section class="long-section special-attributes" tabindex="0" aria-label="特殊属性"><h3>特殊属性 <span>SPECIAL</span></h3><div class="special-grid">'+visible.map(render).join('')+'</div>'+(extra.length?'<details class="card-overflow"><summary><span class="more-label">其余 '+extra.length+' 项属性</span><span class="less-label">收起属性</span></summary><div class="special-grid">'+extra.map(render).join('')+'</div></details>':'')+'</section>';
 }
 function birthplaceText(p){
  const place=String(p.publicFacts?.birthplace?.value||'').replace(/\{\{JPN\}\}/g,'日本').replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g,'$1').replace(/<ref[\s\S]*?<\/ref>/gi,'').replace(/<[^>]*>/g,'').trim();
  return place&&place.length<100&&!/[{}]/.test(place)?place:'';
 }
 function cardBasicRows(p){const b=p.biography||{},h=p.publicFacts?.height,m=b.measurements;return [['入行年份',b.careerStart?.value?.slice(0,4)||'待补充'],['身高',h?.unit==='cm'&&Number.isFinite(h.value)&&h.value>=120&&h.value<=220?h.value+' cm':'待补充'],['胸 / 腰 / 臀',m?['bust','waist','hips'].map(k=>m.value[k]??'—').join(' / ')+' cm':'待补充'],['出生地',birthplaceText(p)||'待补充']];}
-function cardBasicsHtml(p,{concealed=false}={}){const m=p.biography?.measurements;return '<section class="long-section card-basics"><h3>人物资料 <span>IDENTITY</span></h3><dl>'+cardBasicRows(p).map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+(concealed?'未知？':esc(value))+'</dd></div>').join('')+'</dl>'+(concealed?'':'<small>身体数值为来源档案记录'+(m?.asOf?' · '+esc(m.asOf):'')+'；非实时测量。</small>')+'</section>';}
+function cardBasicsHtml(p,{concealed=false}={}){const m=p.biography?.measurements;return '<section class="long-section card-basics" tabindex="0" aria-label="人物资料"><h3>人物资料 <span>IDENTITY</span></h3><dl>'+cardBasicRows(p).map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+(concealed?'未知？':esc(value))+'</dd></div>').join('')+'</dl>'+(concealed?'':'<small>身体数值为来源档案记录'+(m?.asOf?' · '+esc(m.asOf):'')+'；非实时测量。</small>')+'</section>';}
 function cardLabels(p){return (p.biography?.labels||[]).filter(x=>x.value&&sourceUrl(x.sourceUrl));}
 function labelTagsHtml(p,{compact=false}={}){
  const labels=cardLabels(p);
  if(!labels.length)return '';
  const render=x=>'<span class="attribute-chip label-chip"'+(x.basis?' title="'+esc(x.basis)+'"':'')+'>'+esc(x.value)+'</span>';
  const visible=compact?labels.slice(0,4):labels,extra=compact?labels.slice(4):[];
- return '<section class="long-section label-history"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags">'+visible.map(render).join('')+'</div>'+(extra.length?'<details class="card-overflow"><summary><span class="more-label">其余 '+extra.length+' 个厂牌</span><span class="less-label">收起厂牌</span></summary><div class="label-tags">'+extra.map(render).join('')+'</div></details>':'')+'<small>部分清单 · 不代表当前所属或合作先后顺序。</small></section>';
+ return '<section class="long-section label-history" tabindex="0" aria-label="历经厂牌"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags">'+visible.map(render).join('')+'</div>'+(extra.length?'<details class="card-overflow"><summary><span class="more-label">其余 '+extra.length+' 个厂牌</span><span class="less-label">收起厂牌</span></summary><div class="label-tags">'+extra.map(render).join('')+'</div></details>':'')+'<small>部分清单 · 不代表当前所属或合作先后顺序。</small></section>';
 }
 function careerSummary(p){
  const b=p.biography||{},d=b.duration,releases=b.originalReleaseCount,entries=b.listedWorkEntries,award=p.evidenceRating?.dimensions.awards;
@@ -274,8 +274,8 @@ function careerSummary(p){
  return '<div class="metric-row long-metrics">'+rows.map(([label,value,note])=>'<div title="'+esc(note)+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+esc(label==='档案年限'?'区间估算':releases&&label==='去重原创'?'来源统计':label==='已收集条目'?'部分清单':'最高层级')+'</small></div>').join('')+'</div>';
 }
 function evidenceHero(p,{concealed=false}={}){
- const attributes=concealed?'<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':specialAttributesHtml(p,{links:false,compact:true});
- const labels=concealed?'<section class="long-section label-history"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':labelTagsHtml(p,{compact:true});
+ const attributes=concealed?'<section class="long-section special-attributes" tabindex="0" aria-label="特殊属性"><h3>特殊属性 <span>SPECIAL</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':specialAttributesHtml(p,{links:false,compact:true});
+ const labels=concealed?'<section class="long-section label-history" tabindex="0" aria-label="历经厂牌"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':labelTagsHtml(p,{compact:true});
  return '<article class="hero-card long-card compact-profile '+p.rarity+(concealed?' undiscovered':'')+'"><div class="hero-photo">'+art(p,true)+(concealed?'':'<button class="image-expand" data-action="photo" data-id="'+p.id+'" aria-label="查看大图">⤢</button>')+'</div><div class="hero-body"><div class="name-row"><h2>'+esc(p.name)+'</h2>'+(concealed?badge(p):'<button class="card-rarity-button" data-action="score" data-id="'+p.id+'" aria-label="查看品级依据">'+badge(p)+'</button>')+'</div><p class="identity">'+esc(p.jp||p.en||'')+'</p>'+cardBasicsHtml(p,{concealed})+attributes+labels+'</div></article>';
 }
 
@@ -345,7 +345,73 @@ function filtered(){return PEOPLE.filter(p=>{
  return !query||searchable.join(' ').toLowerCase().includes(query.toLowerCase());
  }).sort((a,b)=>TIERS.indexOf(b.rarity)-TIERS.indexOf(a.rarity)||(b.evidenceRating?.scoreRange.min||0)-(a.evidenceRating?.scoreRange.min||0)||(b.score??-1)-(a.score??-1)||a.id.localeCompare(b.id));}
 function catalogResults(){const list=filtered(),pages=Math.max(1,Math.ceil(list.length/40));catalogPage=Math.min(catalogPage,pages);const narrowed=query||tier!=='all'||selectedTags.length,empty=narrowed?'<p>没有符合条件的卡牌</p><button class="pill" data-action="clear-filters">清空筛选</button>':filter==='owned'?'<p>还没有获得卡牌</p><button class="pill" data-action="nav" data-page="home">去开包</button>':filter==='favorites'?'<p>还没有收藏卡牌</p><button class="pill" data-action="filter" data-filter="owned">查看已获得</button>':'<p>暂无卡牌</p>';return `<p class="sub">找到 ${list.length} 位</p><div class="grid">${list.slice((catalogPage-1)*40,catalogPage*40).map(p=>card(p,false,{concealed:!state.counts[p.id]})).join('')||'<div class="empty">'+empty+'</div>'}</div>${pages>1?`<div class="pagination"><button class="pill" data-action="page" data-step="-1" ${catalogPage===1?'disabled':''}>上一页</button><span>${catalogPage} / ${pages}</span><button class="pill" data-action="page" data-step="1" ${catalogPage===pages?'disabled':''}>下一页</button></div>`:''}`;}
-function collection(){return `<div class="page-head"><div><h2>人物图鉴</h2><p class="sub">已获得 ${Object.keys(state.counts).length} 位 · 共 ${PEOPLE.length} 位</p></div></div><div class="toolbar catalog-toolbar"><input id="search" placeholder="搜索姓名、厂牌或属性" aria-label="搜索人物" value="${esc(query)}"><select id="tier" aria-label="品级"><option value="all">全部品级</option>${['UR','SSR','SR','R','N','UNRATED'].map(r=>`<option value="${r}" ${tier===r?'selected':''}>${r==='UNRATED'?'待评级':r}</option>`).join('')}</select></div>${tagFacets()}<div class="filter-bar"><div class="segmented" role="group" aria-label="图鉴范围">${[['owned','已获得'],['favorites','已收藏 ♥'],['all','全部']].map(([v,t])=>`<button class="${filter===v?'active':''}" data-action="filter" data-filter="${v}" aria-pressed="${filter===v}">${t}</button>`).join('')}</div></div><div id="catalog-results">${catalogResults()}</div>`;}
+const ELEVEN_POSITIONS=[
+ ['LW','左边锋',20,17],['ST','中锋',50,14],['RW','右边锋',80,17],
+ ['LCM','左中场',23,40],['CM','中场',50,38],['RCM','右中场',77,40],
+ ['LB','左后卫',12,63],['LCB','左中卫',37,61],['RCB','右中卫',63,61],['RB','右后卫',88,63],
+ ['GK','门将',50,86]
+];
+let elevenSlot=0,elevenQuery='',elevenTier='all',elevenPage=1,elevenExporting=false,elevenImageUrl=null;
+const elevenSlots=()=>HoshiGame.normalizeEleven(state.bestEleven,state.counts,PEOPLE);
+function elevenPitchLines(){return '<svg class="eleven-pitch-lines" viewBox="0 0 900 1080" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M32 32H868V1048H32Z"/><path d="M310 32a140 140 0 0 0 280 0M205 1048V818H695V1048M340 1048V950H560V1048M390 1048V1070H510V1048M355 818a110 110 0 0 1 190 0"/><circle cx="450" cy="900" r="5" fill="currentColor"/><path d="M32 1018a30 30 0 0 1 30 30M838 1048a30 30 0 0 1 30-30"/></g></svg>';}
+function eleven(){
+ const slots=elevenSlots(),filled=slots.filter(Boolean).length;
+ return `<section class="eleven-page"><div class="eleven-heading"><button class="pill" data-action="nav" data-page="collection">‹ 返回图鉴</button></div><div class="eleven-title"><div><small>MY DREAM TEAM</small><h2>最佳11人</h2></div><span>${filled} / 11</span></div><div class="eleven-pitch" aria-label="4-3-3 最佳11人阵容">${elevenPitchLines()}${ELEVEN_POSITIONS.map(([code,label,x,y],i)=>{const p=BY_ID.get(slots[i]);return `<div class="eleven-slot-wrap" style="--x:${x}%;--y:${y}%"><button class="eleven-slot ${p?'filled '+p.rarity:'vacant'}" data-action="eleven-slot" data-slot="${i}" style="--x:${x}%;--y:${y}%" aria-label="${label}：${p?esc(p.name)+'，点击替换':'选择已获得卡牌'}"><span class="eleven-position">${code} · ${label}</span>${p?`${art(p)}<b class="eleven-grade">${p.rarity}</b><strong class="eleven-name">${esc(p.name)}</strong>`:'<span class="eleven-add">＋</span><span class="eleven-empty-label">选择卡牌</span>'}</button>${p?`<button class="eleven-slot-remove" data-action="eleven-remove-slot" data-slot="${i}" aria-label="移除${label}的${esc(p.name)}">×</button>`:''}</div>`;}).join('')}</div><div class="eleven-footer"><span>阵容自动保存</span><button class="primary" data-action="eleven-export" ${!filled||elevenExporting?'disabled':''}>${elevenExporting?'正在生成…':'↓ 保存阵容图片'}</button></div></section>`;
+}
+function elevenPickerResults(){
+ const slots=elevenSlots(),needle=elevenQuery.toLocaleLowerCase(),list=PEOPLE.filter(p=>state.counts[p.id]&&(elevenTier==='all'||p.rarity===elevenTier)&&(!needle||[p.name,p.jp,p.en,...p.aliases||[]].join(' ').toLocaleLowerCase().includes(needle))).sort((a,b)=>TIERS.indexOf(b.rarity)-TIERS.indexOf(a.rarity)||a.name.localeCompare(b.name,'zh-CN'));
+ const pages=Math.max(1,Math.ceil(list.length/24));elevenPage=Math.max(1,Math.min(elevenPage,pages));
+ return `<div class="eleven-picker-grid">${list.slice((elevenPage-1)*24,elevenPage*24).map(p=>{const old=slots.indexOf(p.id);return `<button class="eleven-choice ${p.rarity} ${old===elevenSlot?'selected':''}" data-action="eleven-pick" data-id="${p.id}" aria-label="选择${esc(p.name)}${old>=0?'，从'+ELEVEN_POSITIONS[old][1]+'移至此处':''}">${art(p)}<span class="eleven-choice-grade">${p.rarity}</span><strong>${esc(p.name)}</strong><small>${old===elevenSlot?'当前选择':old>=0?'移自 '+ELEVEN_POSITIONS[old][1]:esc(p.jp||'')}</small></button>`;}).join('')||'<p class="eleven-picker-empty">没有符合条件的已获得卡牌</p>'}</div>${pages>1?`<div class="pagination"><button class="pill" data-action="eleven-page" data-step="-1" ${elevenPage===1?'disabled':''}>上一页</button><span>${elevenPage} / ${pages}</span><button class="pill" data-action="eleven-page" data-step="1" ${elevenPage===pages?'disabled':''}>下一页</button></div>`:''}`;
+}
+function elevenPicker(slot){
+ if(!Number.isInteger(slot)||!ELEVEN_POSITIONS[slot])return;
+ elevenSlot=slot;elevenQuery='';elevenTier='all';elevenPage=1;
+ show(`<div class="eleven-picker"><h2>${ELEVEN_POSITIONS[slot][1]} <small>${ELEVEN_POSITIONS[slot][0]}</small></h2><div class="toolbar"><input id="eleven-search" placeholder="搜索已获得卡牌" aria-label="搜索阵容候选卡牌"><select id="eleven-tier" aria-label="阵容候选品级"><option value="all">全部品级</option>${[...TIERS].reverse().map(t=>`<option>${t}</option>`).join('')}</select></div>${elevenSlots()[slot]?'<button class="pill eleven-remove" data-action="eleven-remove">移除此位置卡牌</button>':''}<div id="eleven-picker-results">${elevenPickerResults()}</div></div>`);
+}
+function elevenAssign(id){
+ const next=HoshiGame.setEleven(state,elevenSlot,id,PEOPLE);commitFeature(next);modal.close();render();toast(id?'阵容已保存':'已移除，阵容已保存');
+}
+function elevenLoadImage(src){
+ return new Promise(resolve=>{if(!src)return resolve(null);const img=new Image();let finished=false;const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(value);};const timer=setTimeout(()=>finish(null),10000);img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=src;});
+}
+async function exportEleven(){
+ if(elevenExporting||!elevenSlots().some(Boolean))return;
+ elevenExporting=true;const slots=elevenSlots(),members=slots.map(id=>BY_ID.get(id));render();
+ try{
+  const shots=members.map(p=>{if(!p)return null;const pic=selectedArt(p),pref=state.cardArt?.[p.id]||{};return {src:pic?.localPath?(window.HOSHI_IMAGE_VARIANTS?.[pic.localPath]?.display?.path||pic.localPath):null,x:pic?.horizontalPosition??50,y:pref.position??30,fit:pref.fit||'cover'};});
+  const images=await Promise.all(shots.map(s=>elevenLoadImage(s?.src)));
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1640;const c=canvas.getContext('2d');
+  if(!c)throw Error('此浏览器暂不支持图片导出');
+  c.fillStyle='#f3f0fc';c.fillRect(0,0,1200,1640);
+  const text=(value,x,y,size,color='#28243f',align='left',weight=600)=>{c.font=`${weight} ${size}px "Microsoft YaHei",sans-serif`;c.fillStyle=color;c.textAlign=align;c.fillText(value,x,y);};
+  text('星影图鉴',60,70,26,'#8974b5');text('我的最佳11人',60,133,48);
+  c.save();c.translate(60,180);c.scale(1.2,1.2);
+  const gradient=c.createLinearGradient(0,0,900,1080);gradient.addColorStop(0,'#246d62');gradient.addColorStop(1,'#123e3b');c.fillStyle=gradient;c.fillRect(0,0,900,1080);
+  for(let y=0;y<1080;y+=180){c.fillStyle='#ffffff06';c.fillRect(0,y,900,90);}
+  c.strokeStyle='#d5edcb80';c.lineWidth=3;c.strokeRect(32,32,836,1016);
+  const rect=(x,y,w,h)=>c.strokeRect(x,y,w,h),arc=(x,y,r,a,b)=>{c.beginPath();c.arc(x,y,r,a,b);c.stroke();};
+  arc(450,32,140,0,Math.PI);rect(205,818,490,230);rect(340,950,220,98);rect(390,1048,120,22);arc(450,881,110,Math.PI*1.19,Math.PI*1.81);c.beginPath();c.arc(450,900,5,0,Math.PI*2);c.fillStyle='#d5edcb80';c.fill();
+  const colors={UR:'#dbaee9',SSR:'#edcb78',SR:'#c4a4eb',R:'#a0c9ed',N:'#ccd5df'};
+  const fitText=(value,x,y,max,size,color)=>{while(size>13){c.font=`600 ${size}px "Microsoft YaHei",sans-serif`;if(c.measureText(value).width<=max)break;size--;}text(value,x,y,size,color,'center');};
+  ELEVEN_POSITIONS.forEach(([code,label,x,y],i)=>{
+   const p=members[i],cx=x*9,cy=y*10.8,w=144,h=190,left=cx-w/2,top=cy-h/2;
+   text(code+' · '+label,cx,top-13,17,'#e8f6e7','center',500);
+   c.save();c.shadowColor='#051e3266';c.shadowBlur=18;c.shadowOffsetY=6;c.fillStyle=p?colors[p.rarity]:'#ffffff16';c.beginPath();c.roundRect(left,top,w,h,12);c.fill();c.restore();
+   if(!p){c.strokeStyle='#ffffff60';c.lineWidth=1;c.setLineDash([6,6]);c.strokeRect(left+5,top+5,w-10,h-10);c.setLineDash([]);text('＋',cx,cy+3,36,'#ffffffb0','center');text('待选',cx,cy+36,17,'#ffffffa0','center');return;}
+   const px=left+5,py=top+5,pw=w-10,ph=h-44,img=images[i];c.save();c.beginPath();c.roundRect(px,py,pw,ph,8);c.clip();c.fillStyle='#e8e4ef';c.fillRect(px,py,pw,ph);
+   if(img){const shot=shots[i],scale=shot.fit==='contain'?Math.min(pw/img.naturalWidth,ph/img.naturalHeight):Math.max(pw/img.naturalWidth,ph/img.naturalHeight),iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;c.drawImage(img,px+(pw-iw)*Math.max(0,Math.min(100,shot.x))/100,py+(ph-ih)*Math.max(0,Math.min(100,shot.y))/100,iw,ih);}
+   else text(p.name.slice(0,2),cx,cy,34,'#80718f','center');c.restore();
+   c.fillStyle=colors[p.rarity];c.beginPath();c.roundRect(left+10,top+10,45,24,5);c.fill();text(p.rarity,left+32,top+28,15,'#342c46','center');fitText(p.name,cx,top+h-13,w-12,19,'#302d41');
+  });
+  c.restore();text('HOSHI COLLECTION  /  MY DREAM TEAM',60,1534,19,'#8a7a9b');text(slots.filter(Boolean).length+' / 11',1140,1534,21,'#8a7a9b','right');
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('图片生成失败，请重试')),'image/png'));
+  if(elevenImageUrl)URL.revokeObjectURL(elevenImageUrl);elevenImageUrl=URL.createObjectURL(blob);
+  if(page==='lineup')show(`<div class="eleven-export-preview"><h2>阵容图片已生成</h2><img src="${elevenImageUrl}" alt="我的最佳11人阵容图片"><a class="primary" href="${elevenImageUrl}" download="星影图鉴-最佳11人.png">下载图片</a><p class="sub">手机也可长按图片保存</p>${shots.some((s,i)=>s?.src&&!images[i])?'<p class="sub">部分肖像加载失败，已用姓名替代；可关闭后重试。</p>':''}</div>`);
+ }catch(error){toast(error.message||'图片生成失败，请重试');}
+ finally{elevenExporting=false;if(page==='lineup')render();}
+}
+
+function collection(){return `<div class="page-head"><div><h2>人物图鉴</h2><p class="sub">已获得 ${Object.keys(state.counts).length} 位 · 共 ${PEOPLE.length} 位</p></div></div><div class="toolbar catalog-toolbar"><input id="search" placeholder="搜索姓名、厂牌或属性" aria-label="搜索人物" value="${esc(query)}"><select id="tier" aria-label="品级"><option value="all">全部品级</option>${['UR','SSR','SR','R','N','UNRATED'].map(r=>`<option value="${r}" ${tier===r?'selected':''}>${r==='UNRATED'?'待评级':r}</option>`).join('')}</select></div>${tagFacets()}<div class="filter-bar"><div class="segmented" role="group" aria-label="图鉴范围">${[['owned','已获得'],['favorites','已收藏 ♥'],['all','全部']].map(([v,t])=>`<button class="${filter===v?'active':''}" data-action="filter" data-filter="${v}" aria-pressed="${filter===v}">${t}</button>`).join('')}</div><button class="pill eleven-entry" data-action="eleven-open">⚽ 最佳11人</button></div><div id="catalog-results">${catalogResults()}</div>`;}
 let trophyGroup='all',trophyStatus='all',trophySearch='',trophyPage=1,trophyReceipt=null;
 const trophyExpanded=new Set(),TROPHY_PAGE_SIZE=12;
 const achievementProgress=()=>HoshiAchievements.progress(state,PEOPLE,THEMES);
@@ -385,7 +451,7 @@ function market(){
  <article class="market-offer free base ${wait?'taken':''}" data-pack-kind="basic">${marketPack('basic')}<div><h3>基础包 <small>×${HoshiGame.FREE_PACKS}</small></h3><p id="market-base-timer">${wait?'重置 '+countdown(wait):`每 ${HoshiGame.FREE_INTERVAL/60000} 分钟领取`}</p><button id="market-base-claim" class="market-claim" data-action="claim" ${wait?'disabled':''}>${wait?'已领取':'免费领取'}</button></div></article></div>
  <div class="market-section-head"><h3>卡包货架</h3><span id="market-shelf-timer">货架重置 ${countdown((m.slot+1)*HoshiGame.SHELF_INTERVAL-now)}</span></div><div class="market-shelf">${m.offers.map(offer).join('')}</div>
  <section class="market-shop"><div class="market-section-head"><h3>星尘商店</h3><span class="balance">✦ ${fmt(state.dust)}</span></div><p class="market-note">随机十连与轮换主题 · 兑换包不加经验</p>
- <div class="market-shop-grid">${currentShopOffers().map(({kind,cost,source,slot},i)=>`<article class="market-offer" data-pack-kind="${kind}" ${themeAttributes(kind,`--offer-index:${i}`)}>${marketPack(kind)}<h3>${esc(PACK_ART[kind]?.name||packName({kind}))}</h3><small>${esc(packDescription(kind))}</small><button class="market-claim" data-action="buy-pack" data-kind="${kind}" data-source="${source||'random'}" data-slot="${slot??m.slot}" ${state.dust<cost?'disabled':''}>✦ ${cost} 兑换</button>${HoshiGame.PACK_TYPES[kind]?.themeId?`<button class="theme-pool-link" data-action="theme-preview" data-id="${esc(HoshiGame.PACK_TYPES[kind].themeId)}">查看卡池 ›</button>`:''}</article>`).join('')}</div>
+ <div class="market-shop-grid">${currentShopOffers().map(({kind,cost,source,slot},i)=>`<article class="market-offer" data-pack-kind="${kind}" ${themeAttributes(kind,`--offer-index:${i}`)}>${marketPack(kind)}<h3>${esc(PACK_ART[kind]?.name||packName({kind}))}</h3><small>${esc(packDescription(kind))}</small><button class="market-claim" data-action="buy-pack" data-kind="${kind}" data-source="${source||'random'}" data-slot="${slot??m.slot}" ${state.dust<cost?'disabled':''}>✦ ${cost} 兑换</button></article>`).join('')}</div>
  <div class="market-picks"><button data-action="theme-picker"><i>✥</i><span><b>自选主题十连</b><small>厂牌 · 姓名 · 年代 · 荣誉</small></span><em>›</em></button><button data-action="market-bulk"><i>▱</i><span><b>批量兑换</b><small>选择卡包与数量</small></span><em>›</em></button><button data-action="market-picker"><i>♧</i><span><b>指定兑换</b><small>${TIERS.map(r=>`<span class="shop-tier"><b>${r}</b> ${HoshiGame.COST[r]}</span>`).join('')}</small></span><em>›</em></button>${plan.count?`<button data-action="recycle"><i>✧</i><span><b>整理旧重复卡</b><small>${plan.count} 张尚未结算 · ${plan.value} 星尘</small></span><em>›</em></button>`:''}</div><p class="market-note dust-guide">重复卡自动获得星尘：N 1 · R 2 · SR 5 · SSR 20 · UR 100</p></section></section>`;
 }
 const currentShopOffers=()=>HoshiGame.shopOffers?HoshiGame.shopOffers(state,activePool()):Object.entries(HoshiGame.SHOP_PACKS).map(([kind,cost])=>({kind,cost,source:'random'}));
@@ -437,7 +503,7 @@ function commitFeature(next){
  try{localStorage.setItem(KEY,JSON.stringify(next));}catch{throw new Error('存档未能保存，本次操作未生效');}
  state=next;
 }
-function render(){clearTimeout(marketTimer);document.body.classList.toggle('dark',state.dark);app.classList.toggle('home-screen',page==='home');app.classList.toggle('results-screen',page==='results');app.classList.toggle('market-screen',page==='market');app.innerHTML=(page==='results'?'':header())+({home,results,collection,trophies,market}[page]||home)()+dock()+nav();if(page==='market')marketTimer=setTimeout(tickMarket,1000);}
+function render(){clearTimeout(marketTimer);document.body.classList.toggle('dark',state.dark);app.classList.toggle('home-screen',page==='home');app.classList.toggle('results-screen',page==='results');app.classList.toggle('market-screen',page==='market');app.classList.toggle('eleven-screen',page==='lineup');app.innerHTML=(page==='results'?'':header())+({home,results,collection,trophies,market,lineup:eleven}[page]||home)()+dock()+nav();if(page==='market')marketTimer=setTimeout(tickMarket,1000);}
 function show(content,controls=''){modal.innerHTML=`<div class="modal-controls">${controls}<button class="round close" data-action="close" aria-label="关闭">×</button></div>${content}`;if(!modal.open)modal.showModal();}
 function credits(p){const x=selectedArt(p);if(x?.custom)return '<p class="credits">当前显示用户自定义肖像，仅保存在当前浏览器，未经过资料库审核。其作者与使用许可由上传者确认，不沿用资料库原图的署名或许可。</p>';if(x?.rightsStatus==='unverified')return '<p class="credits">人物资料头像 · <a href="'+sourceUrl(x.filePage)+'" target="_blank" rel="noopener noreferrer">来源记录</a> · <a href="'+sourceUrl(x.url)+'" target="_blank" rel="noopener noreferrer">原始头像</a><br>版权归原权利人，授权状态未核实；作为本地人物资料使用。姓名匹配与画面内容已检查。</p>';return x?`<p class="credits">肖像：${esc(x.author||'见原文件')} · <a href="${url(x.licenseUrl)||url(x.filePage)}" target="_blank" rel="noopener">${esc(x.license||'许可见来源')}</a> · <a href="${url(x.filePage)}" target="_blank" rel="noopener">原始文件</a><br>缩略图按卡框裁切展示，原图未修改。用于人物识别与收藏，不代表本人为游戏背书。</p>`:'<p class="sub">肖像仍在补充中。</p>';}
 function chooseArt(id){const p=BY_ID.get(id);if(!p)return;const items=artGallery(p),pref=state.cardArt?.[id]||{source:state.portraits[id]?'custom':'default',fit:'cover',position:30};show(`<h2>${esc(p.name)} · ${p.rarity==='UR'?'典藏卡面':'肖像设置'}</h2><p class="sub">选择已审核的卡面，或使用你有权使用的普通着装写真。卡面偏好随存档保存。</p><div class="art-options">${items.map((x,i)=>`<button class="art-option ${photo(p)===x.localPath?'selected':''}" data-action="select-art" data-id="${id}" data-source="${x.sha256||'default'}"><img src="${esc(x.localPath)}" alt="${esc(p.name)}候选卡面${i+1}"><span>${esc(x.artLabel||'已审核肖像 '+(i+1))}</span></button>`).join('')}${state.portraits[id]?`<button class="art-option ${selectedArt(p)?.custom?'selected':''}" data-action="select-art" data-id="${id}" data-source="custom"><img src="${esc(state.portraits[id])}" alt="我的卡面"><span>我的写真</span></button>`:''}</div>${items.length<2?'<p class="sub">该人物目前没有多张审核通过的图库照片；不会拿未审核图片填充候选。</p>':''}<div class="art-adjust"><label>画面展示<select id="art-fit" data-id="${id}"><option value="cover" ${pref.fit==='cover'?'selected':''}>铺满卡框</option><option value="contain" ${pref.fit==='contain'?'selected':''}>保留完整照片</option></select></label><label>画面重心<input id="art-position" data-id="${id}" type="range" min="0" max="100" value="${pref.position}"></label></div><div class="art-preview">${art(p,true)}</div>${credits(p)}<label class="upload-label">添加自己的非裸露写真<input type="file" id="portrait" data-id="${id}" accept="image/jpeg,image/png,image/webp"></label><button class="pill" data-action="detail" data-id="${id}">返回人物卡</button>`);}
@@ -509,6 +575,13 @@ function withDetails(id,run){const p=BY_ID.get(id),epoch=detailRequestEpoch;if(!
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled||busy)return;detailRequestEpoch++;const a=b.dataset.action,id=b.dataset.id;try{switch(a){
  case 'entrance-next':dismissEntrance();break;
  case 'entrance-skip':dismissEntrance(true);break;
+ case 'eleven-open':page='lineup';render();window.scrollTo({top:0});break;
+ case 'eleven-slot':elevenPicker(Number(b.dataset.slot));break;
+ case 'eleven-pick':elevenAssign(id);break;
+ case 'eleven-remove':elevenAssign(null);break;
+ case 'eleven-remove-slot':elevenSlot=Number(b.dataset.slot);elevenAssign(null);break;
+ case 'eleven-page':elevenPage+=Number(b.dataset.step);document.querySelector('#eleven-picker-results').innerHTML=elevenPickerResults();break;
+ case 'eleven-export':exportEleven();break;
  case 'close':modal.close();break;
  case 'nav':if(b.dataset.page==='collection'&&page!=='collection'){filter='owned';catalogPage=1;}page=b.dataset.page;focus=-1;if(page==='home'&&state.pending.length){if(state.pending.some(c=>!c.revealed))page='results';else{state.pending=[];commit();}}render();window.scrollTo({top:0});break;
  case 'sound':state.sound=!state.sound;commit();tone();render();toast(state.sound?'音效已开启':'音效已关闭');break;
@@ -577,8 +650,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
  case 'confirm-recycle':{const p=HoshiGame.recyclePlan(state,PEOPLE);commit(HoshiGame.recycle(state,PEOPLE));modal.close();render();toast(`获得 ${p.value} 星尘`);break;}
  case 'buy':{const p=BY_ID.get(id);commitFeature(HoshiGame.buy(state,p));render();if(modal.open)detail(id);toast(`已获得${p.name}`);break;}
 }}catch(error){toast(error.message);}});
-document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value.trim();catalogPage=1;document.querySelector('#catalog-results').innerHTML=catalogResults();}if(e.target.id==='market-search'){marketSearch=e.target.value.trim();marketPickerPage=1;document.querySelector('#market-picker-results').innerHTML=marketPickerResults();}if(e.target.id==='theme-search'){themeSearch=e.target.value.trim();themePage=1;document.querySelector('#theme-picker-results').innerHTML=themePickerResults();}if(e.target.id==='trophy-search'){trophySearch=e.target.value.trim();trophyPage=1;document.querySelector('#trophy-results').innerHTML=trophyResults();}if(e.target.id==='bulk-count')updateBulkTotal();});
+document.addEventListener('input',e=>{if(e.target.id==='eleven-search'){elevenQuery=e.target.value.trim();elevenPage=1;document.querySelector('#eleven-picker-results').innerHTML=elevenPickerResults();}if(e.target.id==='search'){query=e.target.value.trim();catalogPage=1;document.querySelector('#catalog-results').innerHTML=catalogResults();}if(e.target.id==='market-search'){marketSearch=e.target.value.trim();marketPickerPage=1;document.querySelector('#market-picker-results').innerHTML=marketPickerResults();}if(e.target.id==='theme-search'){themeSearch=e.target.value.trim();themePage=1;document.querySelector('#theme-picker-results').innerHTML=themePickerResults();}if(e.target.id==='trophy-search'){trophySearch=e.target.value.trim();trophyPage=1;document.querySelector('#trophy-results').innerHTML=trophyResults();}if(e.target.id==='bulk-count')updateBulkTotal();});
 document.addEventListener('change',async e=>{const el=e.target;
+ if(el.id==='eleven-tier'){elevenTier=el.value;elevenPage=1;document.querySelector('#eleven-picker-results').innerHTML=elevenPickerResults();}
  if(el.id==='theme-category'){themeCategory=el.value;themePage=1;document.querySelector('#theme-picker-results').innerHTML=themePickerResults();}
  if(el.id==='trophy-status'){trophyStatus=['all','ready','progress','done'].includes(el.value)?el.value:'all';trophyPage=1;document.querySelector('#trophy-results').innerHTML=trophyResults();}
  if(el.id==='market-tier'){marketTier=el.value;marketPickerPage=1;document.querySelector('#market-picker-results').innerHTML=marketPickerResults();}
