@@ -62,6 +62,15 @@
   ['kanna-god','UR','环神','濑户环奈专属游戏称号，由用户指定。'],
   ['kaede-yyds','UR','枫哥yyds','枫可怜专属游戏称号，由用户指定。'],
   ['silly-remu','SSR','傻梦','凉森玲梦专属游戏称号，由用户指定。'],
+  ['baka-asami','SSR','八嘎美','小川阿佐美专属游戏属性，由用户指定。'],
+  ['hikari-sis','SSR','光妹','青空光专属游戏属性，由用户指定。'],
+  ['national-wife','UR','国民人妻','西野翔专属游戏属性，由用户指定。'],
+  ['miracle-j-cup','UR','奇迹J罩杯','JULIA专属游戏属性，由用户指定。'],
+  ['mio-pang','SSR','澪胖','石川澪专属游戏属性，由用户指定。'],
+  ['rising-workhorse','SSR','新晋劳模','彩月七绪专属游戏属性，由用户指定。'],
+  ['marina-mom','SSR','白妈','白石茉莉奈专属游戏属性，由用户指定。'],
+  ['dmm-topic','SSR','DMM话题奖','户田真琴专属游戏属性，由用户指定。'],
+  ['divine-legs','SSR','神级美腿','星宫一花专属游戏属性，由用户指定。'],
   ['youtube','SSR','超一流 YouTuber','本人官方主频道订阅数 ≥100 万，须有日期；历史里程碑记录明确下限，不表述为实时订阅数。'],
   ['director','SSR','导演','有来源明确记载的导演署名或职业经历。'],
   ['coser','SR','coser','按用户明确指定授予的角色扮演活动称号；不从照片、作品标题或一般爱好自动推断职业身份。'],
@@ -89,7 +98,7 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  function reviewedPromotion(x,personId){
@@ -260,7 +269,7 @@
    const entries=awardEvidence.filter(x=>x.id===id&&!(id==='fanza-nominee'&&awardYears.has(x.year))&&!(x.legacy&&awardEvidence.some(y=>!y.legacy&&y.id===x.id&&y.year===x.year))).sort((a,b)=>(b.year||0)-(a.year||0)||a.detail.localeCompare(b.detail));
    if(entries.length)add(id,[...new Set(entries.map(x=>x.detail))].join('；'),entries.flatMap(x=>x.sourceUrls),'已核验');
   }
-  const director=tag('director-credit');if(director)add('director',director.evidence.map(x=>x.text).join('；'),director.sourceUrls);
+  const director=tag('director-credit');if(director&&!(p.id==='Q27918212'&&out.some(a=>a.id==='dmm-topic')))add('director',director.evidence.map(x=>x.text).join('；'),director.sourceUrls);
   const eliteIdol=(p.profile?.specialFacts||[]).filter(x=>valid(x)&&x.type==='elite-idol-membership'&&['AKB48','SKE48'].includes(x.group)&&['member','trainee'].includes(x.membership)&&x.former===true&&x.claim);
   if(eliteIdol.length)add('former-idol',eliteIdol.map(x=>x.group+' · '+(x.membership==='trainee'?'前研究生':'前成员')+' · '+x.claim).join('；'),eliteIdol.map(x=>x.sourceUrl),'已核验');
   const legends={Q3109970:'武藤兰（朝河兰）',Q1204617:'饭岛爱'};

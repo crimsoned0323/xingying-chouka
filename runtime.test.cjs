@@ -26,11 +26,11 @@ for(const app of [fast,legacy])for(const [id,line] of Object.entries(newSsrLines
  app.read("state.pending=[];page='home';");
 }
 for(const app of [fast,legacy]){
- assert.equal(app.read("BY_ID.get('Q3275477').rarity"),'SSR');
+ assert.equal(app.read("BY_ID.get('Q3275477').rarity"),'UR');
  assert.equal(app.read("attributesFor(BY_ID.get('Q3275477'))[0].label"),'上古大神');
  app.read("state.pending=[{id:'Q3275477',revealed:true,entranceSeen:false}];page='results';presentEntrance();");
  const entrance=app.elements.get('#ur-entrance');
- assert.equal(entrance.open,true);assert.equal(entrance.classList.contains('ssr-entrance'),true);
+ assert.equal(entrance.open,true);assert.equal(entrance.classList.contains('ssr-entrance'),false);
  assert.match(entrance.innerHTML,/枫色未褪，故事未完。/);
  assert.match(entrance.innerHTML,/星影图鉴 · 原创登场词/);
  assert.doesNotMatch(entrance.innerHTML,/lang="ja"|本人原话/);
