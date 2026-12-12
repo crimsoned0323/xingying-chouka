@@ -37,7 +37,7 @@
   ['foreign-national','R','外国人','以日本为参照，公开核验的非日本国籍；出生地不作为国籍依据。'],
   ['tall','N','长身','来源档案身高 ≥170 cm。'],
   ['petite','N','小个子','成年人物来源档案身高 <150 cm。'],
-  ['ancient-legend','UR','上古大神','武藤兰（朝河兰）、饭岛爱、高树玛利亚的专属游戏称号，由用户指定。'],
+  ['ancient-legend','SSR','上古大神','武藤兰（朝河兰）、饭岛爱、高树玛利亚的 SSR 专属游戏称号，由用户指定。'],
   ['ancient-legend-ssr','SSR','上古大神','松岛枫、小林瞳、樱树瑠依的 SSR 专属游戏称号，由用户指定。'],
   ['oricon-single-top10','SSR','Oricon单曲TOP10','正式发行的个人单曲进入 Oricon 周榜前十；须记录曲名、发行日期与最高名次。'],
   ['career-15-years','SR','长青生涯·15年','来源明确记录至少十五年的职业生涯，须提供起止月份及生涯年数；不从首次发行年份推算至今，也不等同连续无休从业。'],
@@ -58,7 +58,7 @@
   ['yyut-backing-vocal','UR','YYUT最佳伴唱','上原亚衣专属游戏称号，由用户指定。'],
   ['tears-and-fuss','UR','一哭二闹','三上悠亚专属游戏称号，由用户指定。'],
   ['beautiful-legs','UR','顶级美腿','桥本有菜专属游戏称号，由用户指定。'],
-  ['haohao-mom','SSR','浩浩妈','神木丽专属游戏称号，由用户指定。'],
+  ['haohao-mom','UR','浩浩妈','神木丽专属游戏称号，由用户指定。'],
   ['kanna-god','UR','环神','濑户环奈专属游戏称号，由用户指定。'],
   ['kaede-yyds','UR','枫哥yyds','枫可怜专属游戏称号，由用户指定。'],
   ['silly-remu','SSR','傻梦','凉森玲梦专属游戏称号，由用户指定。'],
@@ -74,6 +74,7 @@
   ['three-ki','SSR','三希','希志爱野、希岛爱里、希美真由的组合游戏属性，由用户指定。'],
   ['socialite-kirara','UR','名媛花姐','明日花绮罗专属游戏称号，由用户指定。'],
   ['han-writer-pick','UR','韩姓作家实名推荐','松岛枫专属游戏称号，由用户指定。'],
+  ['platonic-sex','UR','《柏拉图式性爱》','饭岛爱专属游戏称号，由用户指定。'],
   ['youtube','SSR','超一流 YouTuber','本人官方主频道订阅数 ≥100 万，须有日期；历史里程碑记录明确下限，不表述为实时订阅数。'],
   ['director','SSR','导演','有来源明确记载的导演署名或职业经历。'],
   ['coser','SR','coser','按用户明确指定授予的角色扮演活动称号；不从照片、作品标题或一般爱好自动推断职业身份。'],
@@ -101,7 +102,7 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs','three-ki','socialite-kirara','han-writer-pick']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs','three-ki','socialite-kirara','han-writer-pick','platonic-sex']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  function reviewedPromotion(x,personId){
