@@ -49,7 +49,15 @@
   ['special-collection','SSR','特别典藏','用户指定升为 SSR 的典藏卡属性；不表示现实奖项或榜单排名。'],
   ['special-selection','SR','特别收录','用户指定升为 SR 的精选卡属性；不表示现实奖项或榜单排名。'],
   ['longest-river','UR','最长的河','波多野结衣、风间由美专属游戏称号，由用户指定，不表示经核验的从业时长排名。'],
-  ['writer','UR','顶级作家','纱仓真菜、饭岛爱专属游戏称号，由用户指定，不表示客观文学排名。'],
+  ['writer','UR','顶级作家','饭岛爱专属游戏称号，由用户指定，不表示客观文学排名。'],
+  ['literary-way','UR','文以载道','纱仓真菜专属游戏称号，由用户指定。'],
+  ['mixed-beauty','UR','混血神颜','Rio专属游戏称号，由用户指定。'],
+  ['upstairs-song','SSR','二楼的歌声','河北彩伽专属游戏称号，由用户指定。'],
+  ['tofu-beauty','UR','豆腐西施','桃谷绘里香专属游戏称号，由用户指定。'],
+  ['world-hatano','UR','世界的波多野','波多野结衣专属游戏称号，由用户指定。'],
+  ['yyut-backing-vocal','UR','YYUT最佳伴唱','上原亚衣专属游戏称号，由用户指定。'],
+  ['tears-and-fuss','UR','一哭二闹','三上悠亚专属游戏称号，由用户指定。'],
+  ['beautiful-legs','UR','顶级美腿','桥本有菜专属游戏称号，由用户指定。'],
   ['youtube','SSR','超一流 YouTuber','本人官方主频道订阅数 ≥100 万，须有日期；历史里程碑记录明确下限，不表述为实时订阅数。'],
   ['director','SSR','导演','有来源明确记载的导演署名或职业经历。'],
   ['coser','SR','coser','按用户明确指定授予的角色扮演活动称号；不从照片、作品标题或一般爱好自动推断职业身份。'],
@@ -77,7 +85,7 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  function reviewedPromotion(x,personId){
@@ -256,7 +264,7 @@
   const writers={Q3285138:'纱仓真菜',Q1204617:'饭岛爱'};
   if(Object.hasOwn(legends,p.id))add('ancient-legend',legends[p.id]+'专属 · 用户指定的游戏称号',[],'游戏设定');
   if(Object.hasOwn(rivers,p.id))add('longest-river',rivers[p.id]+'专属 · 用户指定的游戏称号',[],'游戏设定');
-  if(Object.hasOwn(writers,p.id))add('writer',writers[p.id]+'专属 · 用户指定的游戏称号',(tag('novelist-credit')||tag('author-credit'))?.sourceUrls||[],'游戏设定');
+  if(Object.hasOwn(writers,p.id))add(p.id==='Q3285138'?'literary-way':'writer',writers[p.id]+'专属 · 用户指定的游戏称号',(tag('novelist-credit')||tag('author-credit'))?.sourceUrls||[],'游戏设定');
   const specialFacts=p.profile?.specialFacts||[];
   const careerFacts=specialFacts.filter(x=>x?.type==='career-achievement'&&promotionFact(x,p.id));
   for(const x of careerFacts){

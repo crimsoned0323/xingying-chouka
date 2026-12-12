@@ -671,7 +671,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
  case 'score':withDetails(id,()=>score(id));break;
  case 'choose-art':withDetails(id,()=>chooseArt(id));break;
  case 'select-art':{const p=BY_ID.get(id),source=b.dataset.source;if(!p||!(source==='custom'&&state.portraits[id]||artGallery(p).some(x=>(x.sha256||'default')===source)))break;state.cardArt[id]={source,fit:state.cardArt[id]?.fit||'cover',position:state.cardArt[id]?.position??30};commit();render();chooseArt(id);break;}
- case 'photo':{const p=BY_ID.get(id);if(!p)break;show(`<h2>${esc(p.name)}</h2><div class="full-photo">${photo(p)?portraitImage(selectedArt(p),true,esc(p.name)):'暂无已审核肖像'}</div>`);break;}
+ case 'photo':{const p=BY_ID.get(id);if(!p)break;show(`<div class="full-photo">${photo(p)?portraitImage(selectedArt(p),true,esc(p.name)):'暂无已审核肖像'}</div>`,`<h2 class="photo-viewer-title">${esc(p.name)}</h2>`);break;}
  case 'favorite':if(state.counts[id]){state.favorites=state.favorites.includes(id)?state.favorites.filter(v=>v!==id):[...state.favorites,id];commit();render();if(modal.open)detail(id);}break;
  case 'filter':if(!['owned','favorites','all'].includes(b.dataset.filter))break;filter=b.dataset.filter;catalogPage=1;render();break;
  case 'page':catalogPage+=Number(b.dataset.step);document.querySelector('#catalog-results').innerHTML=catalogResults();window.scrollTo({top:0});break;
