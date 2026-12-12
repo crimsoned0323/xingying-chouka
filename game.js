@@ -1,11 +1,11 @@
 (function(root,factory){
-  const api=factory();
+  const api=factory(typeof module==='object'&&module.exports?require('./person-identity.js'):root.HoshiIdentity);
   if(typeof module==='object'&&module.exports)module.exports=api;else root.HoshiGame=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(){
+})(typeof globalThis!=='undefined'?globalThis:this,function(identity){
   'use strict';
   const TIERS=Object.freeze(['N','R','SR','SSR','UR']);
-  const ODDS=Object.freeze({N:.51,R:.30,SR:.14,SSR:.04,UR:.01});
-  const ODDS_LIMIT=Object.freeze({N:.39,R:.30,SR:.20,SSR:.08,UR:.03});
+  const ODDS=Object.freeze({N:.625,R:.25,SR:.10,SSR:.02,UR:.005});
+  const ODDS_LIMIT=Object.freeze({N:.55,R:.25,SR:.15,SSR:.04,UR:.01});
   const VALUE=Object.freeze({N:1,R:2,SR:5,SSR:20,UR:100});
   const COST=Object.freeze({N:20,R:50,SR:150,SSR:400,UR:1200});
   const EXP=Object.freeze({N:1,R:2,SR:5,SSR:10,UR:50});
@@ -30,7 +30,7 @@
     Object.freeze({kind:'superRare',probability:.05}),
     Object.freeze({kind:'gold',probability:.05})
   ]);
-  const FREE_INTERVAL=120000, FREE_PACKS=5, TEN_COST=100, MAX_PACKS=100000, SHELF_INTERVAL=300000;
+  const FREE_INTERVAL=180000, FREE_PACKS=5, TEN_COST=100, MAX_PACKS=100000, SHELF_INTERVAL=480000;
   const SHOP_PACKS=Object.freeze({ten:100});
   const SHELF_WEIGHTS=Object.freeze({normal:30,blue:12,purple:6,gold:2});
   const CHEST_WEIGHTS=Object.freeze({base:60,normal:20,blue:10,purple:5,gold:5});
@@ -132,7 +132,7 @@
       packs:Array.from({length:10},(_,i)=>({id:i+1,kind:'basic',held:false})),packSeq:10,
       xp:0,level:1,chests:0,lastChestReward:null,giftAt:0,marketClaimAt:0,level50URClaimed:false,
       achievementClaims:[],stats:Object.fromEntries(STAT_KEYS.map(key=>[key,0])),
-      market:{slot:0,offers:[],claimed:[],goldClaimLevel:0,themes:[],themeSlot:0}};
+      market:{slot:0,offers:[],claimed:[],goldClaimLevel:0,themes:[],themeSlot:0,intervalMs:SHELF_INTERVAL}};
   }
   // Fill new fields once; an existing empty inventory stays empty on reload.
   function normalize(state,people=[]){
@@ -145,6 +145,15 @@
     if(state.stats===undefined)next.stats=Object.fromEntries(STAT_KEYS.map(key=>[key,0]));
     else if(object(state.stats))next.stats={...fresh().stats,...copy(state.stats)};
     if(object(state.market))next.market={...fresh().market,...copy(state.market)};
+    if(object(state.market)&&(state.market.intervalMs===undefined||state.market.intervalMs===300000)){
+      // Keep claimed positions and carry the old expiry forward to the next
+      // new boundary. Reinterpreting a five-minute slot as eight minutes would
+      // otherwise freeze the shelf for years, or reset claimed rewards.
+      const convert=slot=>integer(slot)&&slot>0?Math.ceil((slot+1)*300000/SHELF_INTERVAL)-1:slot;
+      next.market.slot=convert(next.market.slot);
+      next.market.themeSlot=convert(next.market.themeSlot);
+      next.market.intervalMs=SHELF_INTERVAL;
+    }
     if(state.version===1){
       next.version=2;
       next.pending=(Array.isArray(state.pending)?state.pending:[]).map((id,index)=>({id,revealed:index<(state.revealed||0)}));
@@ -152,7 +161,7 @@
     }
     if(state.packSeq===undefined&&Array.isArray(state.packs))next.packSeq=Math.max(0,...state.packs.map(pack=>Number(pack.id)||0));
     if(state.urSeen===undefined)next.urSeen=people.some(person=>(person.rarity==='UR'||person.legacyRating?.rarity==='UR')&&next.counts?.[person.id]>0);
-    return next;
+    return identity?.migrateSave(next,people)||next;
   }
   function valid(raw,people){
     try{
@@ -174,7 +183,7 @@
         &&object(s.cardArt)&&Object.entries(s.cardArt).every(([id,art])=>known(id)&&object(art)&&typeof art.source==='string'&&/^[\w.-]{1,100}$/.test(art.source)&&['cover','contain'].includes(art.fit)&&Number.isFinite(art.position)&&art.position>=0&&art.position<=100)
         &&Array.isArray(s.packs)&&s.packs.length<=MAX_PACKS&&s.packs.every(pack=>pack&&integer(pack.id)&&pack.id>0&&pack.id<=s.packSeq&&Object.hasOwn(PACK_TYPES,pack.kind)&&typeof pack.held==='boolean'&&(pack.shop===undefined||typeof pack.shop==='boolean')&&(pack.paidPrice===undefined||pack.shop===true&&integer(pack.paidPrice)&&pack.paidPrice>0&&['random','shelf','pick'].includes(pack.purchaseSource)))
         &&new Set(s.packs.map(pack=>pack.id)).size===s.packs.length
-        &&object(s.market)&&integer(s.market.slot)&&integer(s.market.goldClaimLevel)&&s.market.goldClaimLevel<=s.level
+        &&object(s.market)&&s.market.intervalMs===SHELF_INTERVAL&&integer(s.market.slot)&&integer(s.market.goldClaimLevel)&&s.market.goldClaimLevel<=s.level
         &&Array.isArray(s.market.offers)&&[0,6].includes(s.market.offers.length)&&s.market.offers.every(k=>isFreeKind(k))
         &&integer(s.market.themeSlot)&&s.market.themeSlot<=s.market.slot&&Array.isArray(s.market.themes)&&s.market.themes.length<=3&&new Set(s.market.themes).size===s.market.themes.length&&s.market.themes.every(id=>THEMES.has(id))
         &&Array.isArray(s.market.claimed)&&s.market.claimed.every(i=>Number.isInteger(i)&&i>=0&&i<s.market.offers.length)&&new Set(s.market.claimed).size===s.market.claimed.length
@@ -384,10 +393,10 @@
     return next;
   }
   const metadata=Object.freeze({
-    odds:'1级 N 51% / R 30% / SR 14% / SSR 4% / UR 1%；随等级渐近 N 39% / R 30% / SR 20% / SSR 8% / UR 3%。缺失的档位剔除后按剩余权重归一化。',
+    odds:'1级 N 62.5% / R 25% / SR 10% / SSR 2% / UR 0.5%；随等级渐近 N 55% / R 25% / SR 15% / SSR 4% / UR 1%。这是保底触发前的基础概率；缺失的档位剔除后按剩余权重归一化。',
     pity:'10 抽内 SR 或以上、50 抽内 SSR 或以上；首张 UR 50 抽内，此后每 80 抽内。高档重置自身及所有低档计数。卡池缺少对应档位时，该档保底等待可兑现的卡池。',
     ten:'星尘兑换的十连包含 10 张，若前 9 张没有 SSR 或以上，第 10 张保证 SSR 或以上；缺少 SSR 时回退至卡池最高的较低档，不把缺失的 SSR 直接升级为必得 UR。基础包连开不享独立十连包保证。',
-    inventory:'初始 10 个基础包，每 2 分钟可领 5 个。保留的是未开卡包，明确选择保留包仍可开启；全部开跳过保留包。',
+    inventory:'初始 10 个基础包，每 3 分钟可领 5 个；市场货架每 8 分钟刷新。保留的是未开卡包，明确选择保留包仍可开启；全部开跳过保留包。',
     experience:'免费包和升级宝箱掉落的包，N/R/SR/SSR/UR 分别获得 1/2/5/10/50 经验；每 10 经验升一级并获得 1 个宝箱，xp 为当前等级余数。星尘兑换的十连包和单卡不加经验。旧存档不按历史等级补发宝箱，新增升级正常领取。',
     chests:'每箱掉落1包，基础/普通/蓝/紫/金分组60/20/10/5/5。主题包只出对应人物，普通3或5张、蓝3张、紫与金1张；荣誉类纯高品级主题只提供星尘兑换。开箱本身不加经验。',
     duplicates:'新抽到重复卡自动获得1/2/5/20/100星尘，同时保留收藏副本数量；已结算副本不可再次回收赚取星尘。旧存档未结算的重复副本仍可手动回收，收藏人物受保护。',

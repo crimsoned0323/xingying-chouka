@@ -21,4 +21,14 @@ for(const p of data.people){
 for(const entry of fs.readdirSync(path.join(root,'assets/portraits'))){
  assert(photos.has('assets/portraits/'+entry),'unreferenced portrait must not be published');
 }
-console.log(`网页资源完整：${data.people.length} 位人物，${photos.size} 张已引用肖像。`);
+vm.runInNewContext(fs.readFileSync(path.join(root,'portrait-variants.js'),'utf8'),context);
+const variants=context.window.HOSHI_IMAGE_VARIANTS;
+assert.deepEqual(Object.keys(variants).sort(),[...photos].sort(),'every approved original has display copies');
+for(const [original, sizes] of Object.entries(variants)) for(const [kind, image] of Object.entries(sizes)){
+ assert(['thumb','display'].includes(kind));
+ assert(/^assets\/portrait-display\/[a-f0-9]{24}-(thumb|display)\.webp$/.test(image.path));
+ const bytes=fs.readFileSync(path.join(root,image.path));
+ assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+ assert(image.width>0&&image.height>0&&image.width<=(kind==='thumb'?360:960)&&image.height<=(kind==='thumb'?540:1440));
+}
+console.log(`网页资源完整：${data.people.length} 位人物，${photos.size} 张已引用肖像及对应轻量副本。`);

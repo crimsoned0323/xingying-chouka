@@ -4,9 +4,11 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(legacyEngine,evidenceEngine,personTags,specialEngine){
   'use strict';
   function rate(people,profiles=[]){
+    const records=new Map();
+    for(const person of people||[])if(person?.id&&!records.has(String(person.id)))records.set(String(person.id),person);
     const list=Array.isArray(profiles)?profiles:profiles.profiles||[];
     const index=new Map(list.map(p=>[p.id,p]));
-    return evidenceEngine.rate(legacyEngine.rate(people),list).map(person=>{
+    return evidenceEngine.rate(legacyEngine.rate([...records.values()]),list).map(person=>{
       const profile=index.get(person.id)||{};
       const {tags,profileTags,tagFacts}=personTags.build(person,profile);
       const specialAttributes=specialEngine.build({...person,tags,profile});

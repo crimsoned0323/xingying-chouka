@@ -9,7 +9,9 @@
     {id:'labels',title:'厂牌巡礼'}, {id:'eras',title:'时代回声'},
     {id:'honors',title:'荣誉殿堂'}, {id:'careers',title:'另一面'}, {id:'themes',title:'主题拼图'}
   ].map(Object.freeze));
-  const REWARD_KINDS=['basic','normal3','rare3','superRare','gold'];
+  // Every milestone gives one card. Higher badges keep an SR+ reward without
+  // feeding guaranteed SSR packs back into the achievement/level reward loop.
+  const REWARD_KINDS=['basic','basic','basic','superRare','superRare'];
   const EMPTY=[],cache=new WeakMap();
   const copy=value=>typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value));
   const count=value=>Number.isSafeInteger(value)&&value>0?value:0;

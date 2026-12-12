@@ -774,3 +774,30 @@ body.dark .result-next-rail .next-button { color:#c5b5f4; }
   .home-screen .mini-pack>button:last-child { min-height:36px; }
   .home-screen .stage .controls .pill { min-height:42px; }
 }
+
+/* Keep card dialogs within the viewport, including long labels and source strings. */
+.modal-controls { position:sticky; top:0; z-index:8; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin-bottom:10px; }
+dialog .modal-controls .close { position:static; float:none; margin-left:auto; flex-shrink:0; }
+.detail-favorite { flex-shrink:0; color:#bd6f9c; font-size:25px; width:44px; height:44px; }
+.detail-favorite[aria-pressed="true"] { color:#cf588b; border-color:#e8a8c3; background:#fff0f6; }
+#modal { max-width:calc(100vw - 16px); overflow-x:hidden; overscroll-behavior:contain; }
+#modal .detail,.hero-card,.hero-body,.hero-photo,.special-grid,.special-attribute { min-width:0; max-width:100%; }
+.hero-card .name-row h2 { min-width:0; overflow-wrap:anywhere; }
+.label-tags,.special-attribute summary { min-width:0; }
+.label-chip,.special-attribute summary span,.hero-card .identity { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.special-attribute summary span { flex:1; }
+.card-basics dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.full-photo img { display:block; width:auto; height:auto; max-width:100%; max-height:75dvh; margin:auto; object-fit:contain; }
+@media(max-width:600px) {
+  #app.results-screen { max-width:100%; padding-left:10px; padding-right:10px; overflow-x:clip; }
+  .results-screen .single-result { grid-template-columns:minmax(0,1fr) 44px; gap:6px; max-width:100%; touch-action:pan-y pinch-zoom; }
+  .result-next-rail .next-button { min-width:0; width:44px; }
+  .results-screen .result-next-rail .favorite-orbit { right:0; }
+  #modal { width:calc(100vw - 16px); padding:12px; }
+  #modal .detail { width:100%; }
+  .modal-controls { background:var(--panel); border-radius:24px; }
+  .long-card .hero-body { padding:12px 9px 9px; }
+  .special-attribute summary { gap:5px; padding:10px 6px; }
+  .special-attribute summary b { min-width:28px; }
+  .hero-card .name-row { min-width:0; }
+}

@@ -1,4 +1,8 @@
 {
   "name": "xingying-chouka",
-  "pages_build_output_dir": ".pages-dist"
+  "pages_build_output_dir": ".pages-dist",
+  "compatibility_date": "2026-12-08",
+  "durable_objects": {
+    "bindings": [{ "name": "VISITOR_GATE", "class_name": "VisitorGate", "script_name": "xingying-visitor-gate" }]
+  }
 }

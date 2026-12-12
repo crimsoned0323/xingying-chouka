@@ -46,6 +46,14 @@ function portraitFiles(data) {
   return portraits;
 }
 
+function displayFiles() {
+  const mapping=JSON.parse(fs.readFileSync(path.join(ROOT,'portrait-variants.js'),'utf8').replace(/^window\.HOSHI_IMAGE_VARIANTS\s*=\s*/,'').trim().replace(/;$/,''));
+  return new Set(Object.values(mapping).flatMap(v=>Object.values(v).map(x=>{
+    assert(/^assets\/portrait-display\/[a-f0-9]{24}-(thumb|display)\.webp$/.test(x.path));
+    return x.path;
+  })));
+}
+
 function allFiles(root, directory = root) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const filename = path.join(directory, entry.name);
@@ -64,10 +72,10 @@ function verifyPagesOutput(expectedData = sourceData()) {
     assert(fs.statSync(localFile(OUTPUT, resource)).isFile(), `Missing entry asset: ${resource}`);
   }
 
-  const scripts = [...html.matchAll(/<script\s+src="([^"]+)"\s*><\/script>/g)].map(match => match[1]);
+  const scripts = [...html.matchAll(/<script\s+(?:defer\s+)?src="([^"]+)"\s*><\/script>/g)].map(match => match[1]);
   const chunks = scripts.filter(name => /^data\/people-\d{3}\.js$/.test(name));
   assert(chunks.length > 1, 'Expected multiple data chunks');
-  assert.deepEqual(scripts.slice(0, chunks.length), chunks, 'Data chunks must load in order before the app');
+  assert.deepEqual(scripts.filter(name => name !== 'visit-guard.js').slice(0, chunks.length), chunks, 'Data chunks must load in order before the app');
   assert.deepEqual(chunks, [...chunks].sort(), 'Data chunk sequence must be stable');
 
   const context = { window: {} };
@@ -88,7 +96,8 @@ function verifyPagesOutput(expectedData = sourceData()) {
   const files = allFiles(OUTPUT);
   assert(files.length < MAX_FILES, `Too many deployment files: ${files.length}`);
   assert(!files.includes(DATA_SCRIPT), 'Oversized source must not be uploaded');
-  const allowed = new Set(['index.html', '.nojekyll', ...resources, ...portraits]);
+  const allowed = new Set(['index.html', '.nojekyll', '_worker.js', '_routes.json', ...resources, ...portraits, ...displayFiles()]);
+  for (const file of ['_worker.js', '_routes.json', 'visit-guard.js']) assert(fs.existsSync(path.join(OUTPUT, file)), `Missing access gate: ${file}`);
   let largest = { name: '', bytes: 0 };
   let totalBytes = 0;
   for (const file of files) {
@@ -150,16 +159,21 @@ function buildPages() {
     flush();
   }
 
-  for (const relative of new Set([...resources.filter(name => name !== DATA_SCRIPT), ...portraits])) {
+  for (const relative of new Set([...resources.filter(name => name !== DATA_SCRIPT), ...portraits, ...displayFiles()])) {
     const target = localFile(OUTPUT, relative);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(localFile(ROOT, relative), target);
   }
   const tags = chunks.map(name => `<script src="${name}"></script>`).join('');
-  const deployedHtml = html.replace('<script src="people-data.js"></script>', tags);
+  const startupGuard = fs.readFileSync(path.join(ROOT, 'visitor-gate/startup-guard.js'), 'utf8');
+  assert(!startupGuard.includes('</script'), 'Unexpected script terminator in startup guard');
+  const deployedHtml = html.replace('<script src="people-data.js"></script>', '<script>' + startupGuard + '</script><script src="visit-guard.js"></script>' + tags).replaceAll('<script src=', '<script defer src=');
   assert.notEqual(deployedHtml, html, 'Expected to replace the source data script');
   fs.writeFileSync(path.join(OUTPUT, 'index.html'), deployedHtml);
   fs.writeFileSync(path.join(OUTPUT, '.nojekyll'), '');
+  fs.copyFileSync(path.join(ROOT, 'visitor-gate/pages-worker.js'), path.join(OUTPUT, '_worker.js'));
+  fs.copyFileSync(path.join(ROOT, 'visitor-gate/visit-guard.js'), path.join(OUTPUT, 'visit-guard.js'));
+  fs.writeFileSync(path.join(OUTPUT, '_routes.json'), JSON.stringify({ version: 1, include: ['/*'], exclude: [] }));
 
   const result = verifyPagesOutput(data);
   console.log(`Cloudflare Pages 构建完成：${OUTPUT}`);
