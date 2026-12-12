@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ROOT=__dirname;
 const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>value?.[k]!==undefined).map(k=>[k,value[k]]));
-const photo=p=>p?pick(p,['localPath','reviewed','sha256','preferred','horizontalPosition','artLabel','width','height']):null;
+const photo=p=>p?pick(p,['localPath','reviewed','sha256','preferred','horizontalPosition','verticalPosition','artLabel','width','height']):null;
 function prepare(data){
  const rated=require('./catalog-model.js').rate(data.people,data.profiles||[]);
  const people=require('./person-identity.js').mergePeople(rated);

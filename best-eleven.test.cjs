@@ -26,3 +26,17 @@ app.read("elevenQuery='Beth'");assert.doesNotMatch(app.read('elevenPickerResults
 app.read("elevenQuery='';elevenTier='SR'");assert.match(app.read('elevenPickerResults()'),/Alice/);assert.doesNotMatch(app.read('elevenPickerResults()'),/Beth/);
 const failing=boot({'hoshi-cards-v2':stored},{data,failSaves:true});failing.click('eleven-slot',{slot:'1'});failing.click('eleven-pick',{id:'b'});assert.equal(failing.read('state.bestEleven[1]'),null);assert.equal(failing.read('state.bestEleven[10]'),'a');assert.equal(failing.values.get('hoshi-cards-v2'),stored);
 console.log('PASS best eleven: 433 slots, owned-only selection, unique members, replacement/removal, aliases, old saves, reload, search/tier filters and atomic storage failure.');
+// Restricted draw pools must never double as the roster's identity catalog.
+const squad=game.fresh();squad.counts={a:1,b:1,c:1};squad.bestEleven[0]='a';squad.bestEleven[1]='b';squad.bestEleven[2]='c';
+for(const kind of ['gold','superRare','rare3']){
+ const stocked=game.addPacks(squad,kind,1),opened=game.openInventoryPack(stocked,people,stocked.packs.at(-1).id,()=>0);
+ assert.deepEqual(opened.bestEleven,squad.bestEleven,kind+' preserves members outside its grade pool');
+ assert.deepEqual(game.normalize(opened,people).bestEleven,squad.bestEleven,'reload preserves the lineup');
+}
+assert.deepEqual(game.draw(squad,[people[1]],1,()=>0).bestEleven,squad.bestEleven,'direct theme/subset draw preserves lineup');
+const historyApp=boot({'hoshi-cards-v2':JSON.stringify({...game.fresh(),counts:{a:1},bestEleven:['a',...Array(10).fill(null)]})},{data});
+historyApp.click('eleven-remove-slot',{slot:'0'});
+assert.equal(JSON.parse(historyApp.values.get('hoshi-cards-v2-lineup-history'))[0].slots[0],'a');
+historyApp.click('eleven-open');assert.match(historyApp.elements.get('#app').innerHTML,/恢复上次阵容/);
+historyApp.click('eleven-restore');assert.equal(historyApp.read('state.bestEleven[0]'),'a');
+console.log('PASS restricted grade/theme draws retain lineup; independent history restores removed lineup.');

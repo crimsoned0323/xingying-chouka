@@ -12,7 +12,8 @@
       const profile=index.get(person.id)||{};
       const {tags,profileTags,tagFacts}=personTags.build(person,profile);
       const specialAttributes=specialEngine.build({...person,tags,profile});
-      const rarity=specialAttributes[0]?.rarity||'N';
+      const override=specialEngine.cardOverride(profile,person.id);
+      const rarity=override?.rarity||specialAttributes[0]?.rarity||'N';
       return {...person,legacyRating:{rarity:person.rarity,score:person.score,components:person.components,coverage:person.coverage},
         rarity,eligible:person.adultVerified!==false&&person.occupationVerified!==false,ratingStatus:'attribute',
         score:null,specialAttributes,tags,profileTags,tagFacts,profile};

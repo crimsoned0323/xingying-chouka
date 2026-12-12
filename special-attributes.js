@@ -150,7 +150,12 @@
   const [y,m,d]=x.value.split('-').map(Number);
   return [Date.UTC(y,(m||1)-1,d||1),d?Date.UTC(y,m-1,d):m?Date.UTC(y,m,0):Date.UTC(y,11,31)];
  }
+ function cardOverride(profile,personId){
+  const value=profile?.cardOverride;
+  return value&&typeof personId==='string'&&value.personId===personId&&value.source==='user-request'&&value.status==='user-designated'&&snapshotDate(value.assignedAt)&&Object.hasOwn(ranks,value.rarity)&&typeof value.hideAttributes==='boolean'?value:null;
+ }
  function build(p){
+  if(cardOverride(p.profile,p.id)?.hideAttributes)return [];
   const out=[],b=p.biography||{},f=p.publicFacts||{},tags=p.tags||[];
   const add=(id,detail,links=[],status='来源记载')=>{const spec=definitions.find(x=>x.id===id);if(spec&&!out.some(x=>x.id===id))out.push({...spec,detail,sourceUrls:[...new Set(links.filter(url))],status});};
   const tag=id=>tags.find(t=>t.id===id&&t.evidence?.length&&t.sourceUrls?.some(url));
@@ -318,5 +323,5 @@
   }
   return out.sort((a,b)=>ranks[b.rarity]-ranks[a.rarity]||definitions.findIndex(x=>x.id===(a.definitionId||a.id))-definitions.findIndex(x=>x.id===(b.definitionId||b.id))||(b.year||0)-(a.year||0)||(b.half||'').localeCompare(a.half||''));
  }
- return {definitions,build,isReleaseListFact:releaseListFact,isPromotionFact:promotionFact,isUserCardDesignation:userCardDesignation,isReviewedPromotion:reviewedPromotion};
+ return {definitions,build,cardOverride,isReleaseListFact:releaseListFact,isPromotionFact:promotionFact,isUserCardDesignation:userCardDesignation,isReviewedPromotion:reviewedPromotion};
 });

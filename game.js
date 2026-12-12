@@ -278,7 +278,9 @@
   // Compatibility core; the UI consumes packs through openInventoryPack.
   function draw(state,people,count,random=Math.random,options={}){
     if(![1,3,5,10].includes(count))throw new Error('抽卡数量无效');
-    const next=normalize(state,people);if(next.pending.some(card=>!card.revealed))throw new Error('还有未揭晓的卡片');
+    // A draw pool can be a single grade or theme, not the complete catalog.
+    // Never use it to discard already-owned lineup members.
+    const next=normalize(state);if(next.pending.some(card=>!card.revealed))throw new Error('还有未揭晓的卡片');
     next.pending=[];let best=-1;
     for(let index=0;index<count;index++){
       const minimum=options.tenGuarantee&&index===9&&best<3?'SSR':'N',person=roll(people,next,random,minimum);
@@ -333,7 +335,7 @@
     const result=addPacks(next,'gold',1);result.market.goldClaimLevel=next.level;return result;
   }
   function openInventoryPack(state,people,packId,random=Math.random){
-    const next=normalize(state,people),index=next.packs.findIndex(item=>sameId(item.id,packId));if(index<0)throw new Error('这个卡包已被打开或不存在');
+    const next=normalize(state),index=next.packs.findIndex(item=>sameId(item.id,packId));if(index<0)throw new Error('这个卡包已被打开或不存在');
     const pack=next.packs[index],type=PACK_TYPES[pack.kind];if(!type)throw new Error('卡包类型无效');
     if(pack.shop&&pack.paidPrice!==undefined&&!safePricePool(pack.kind,people,pack.paidPrice,pack.purchaseSource))throw new Error('当前卡池已变化，暂无法按原兑换条件开包，卡包已保留');
     let pool=people.filter(person=>type.rarities.includes(person.rarity)&&(!type.ids||type.ids.includes(String(person.id))));
