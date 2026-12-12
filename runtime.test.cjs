@@ -12,8 +12,20 @@ const fast=boot({}, {data,source:bundle,globals});
 const normalized=value=>JSON.parse(JSON.stringify(value));
 assert.equal(fast.read('PEOPLE.length'),3977);assert.equal(fast.read('THEMES.length'),93);
 assert.deepEqual(normalized(fast.read('THEMES')),normalized(legacy.read('THEMES')));
-const snapshots=`PEOPLE.map(p=>({id:p.id,name:p.name,jp:p.jp,rarity:p.rarity,eligible:p.eligible,rows:cardBasicRows(p),labels:labelTagsHtml(p),attrs:specialAttributesHtml(p),tags:catalogTags(p),photo:photo(p),selected:selectedArt(p)?.sha256,quote:p.profile?.quote}))`;
+const snapshots=`PEOPLE.map(p=>({id:p.id,name:p.name,jp:p.jp,rarity:p.rarity,eligible:p.eligible,rows:cardBasicRows(p),labels:labelTagsHtml(p),attrs:specialAttributesHtml(p),tags:catalogTags(p),photo:photo(p),selected:selectedArt(p)?.sha256,quote:p.profile?.quote,entranceLine:p.profile?.entranceLine}))`;
 assert.deepEqual(normalized(fast.read(snapshots)),normalized(legacy.read(snapshots)));
+for(const app of [fast,legacy]){
+ assert.equal(app.read("BY_ID.get('Q3275477').rarity"),'SSR');
+ assert.equal(app.read("attributesFor(BY_ID.get('Q3275477'))[0].label"),'上古大神');
+ app.read("state.pending=[{id:'Q3275477',revealed:true,entranceSeen:false}];page='results';presentEntrance();");
+ const entrance=app.elements.get('#ur-entrance');
+ assert.equal(entrance.open,true);assert.equal(entrance.classList.contains('ssr-entrance'),true);
+ assert.match(entrance.innerHTML,/枫色未褪，故事未完。/);
+ assert.match(entrance.innerHTML,/星影图鉴 · 原创登场词/);
+ assert.doesNotMatch(entrance.innerHTML,/lang="ja"|本人原话/);
+ app.click('entrance-next');assert.equal(entrance.open,false);
+ app.read("state.pending=[];page='home';");
+}
 assert.deepEqual(normalized(fast.read('achievementProgress()')),normalized(legacy.read('achievementProgress()')));
 const owned=Object.fromEntries(data.people.map(p=>[p.id,1]));
 for(const app of [fast,legacy])app.read(`state.counts=${JSON.stringify(owned)};state.total=3977;`);

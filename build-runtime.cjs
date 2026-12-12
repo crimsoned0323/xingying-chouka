@@ -18,7 +18,7 @@ function compact(p){
  result.publicFacts={height:pick(p.publicFacts?.height,['value','unit']),birthplace:pick(p.publicFacts?.birthplace,['value'])};
  const b=p.biography||{};
  result.biography={careerStart:pick(b.careerStart,['value','sourceUrl','status']),measurements:b.measurements?pick(b.measurements,['value','asOf','unit']):null,labels:(b.labels||[]).map(x=>pick(x,['value','sourceUrl','status','basis']))};
- result.profile={quote:p.profile?.quote};
+ result.profile={quote:p.profile?.quote,entranceLine:p.profile?.entranceLine};
  return result;
 }
 // Intern repeated long strings (especially source URLs) without changing any

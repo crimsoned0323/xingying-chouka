@@ -38,6 +38,7 @@
   ['tall','N','长身','来源档案身高 ≥170 cm。'],
   ['petite','N','小个子','成年人物来源档案身高 <150 cm。'],
   ['ancient-legend','UR','上古大神','武藤兰（朝河兰）、饭岛爱、高树玛利亚的专属游戏称号，由用户指定。'],
+  ['ancient-legend-ssr','SSR','上古大神','松岛枫的 SSR 专属游戏称号，由用户指定。'],
   ['quarrel-king','SSR','吵架王','宫下玲奈专属游戏称号，由用户指定，不作为真实性格评价。'],
   ['water-sprite','SSR','水娃','坂道美琉专属游戏称号，由用户指定。'],
   ['special-collection','SSR','特别典藏','用户指定升为 SSR 的典藏卡属性；不表示现实奖项或榜单排名。'],
@@ -71,7 +72,7 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','quarrel-king','water-sprite','special-collection','special-selection','intense-goddess']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','intense-goddess']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  const titleKey=x=>String(x).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
