@@ -826,3 +826,7 @@ dialog .modal-controls .close { position:static; float:none; margin-left:auto; f
   .special-attribute summary b { min-width:28px; }
   .hero-card .name-row { min-width:0; }
 }
+.hero-card.long-card .hero-photo .art img { width:100%; height:100%; object-fit:cover; object-position:50% 0%; }
+/* Let the detail photo keep its own proportions: full width, no side bars or head crop. */
+.compact-profile.long-card .hero-photo .art:has(img) { display:block; aspect-ratio:auto; height:auto; max-height:none; }
+.hero-card.long-card .hero-photo .art img { display:block; position:static; width:100%; height:auto; max-height:none; }

@@ -95,3 +95,12 @@
  .home-screen .pack-storage>.pack-tray { min-height:129px; gap:15px; }
  .mini-bag .pack-print .pack-title { font-size:7px; }
 }
+/* Bounded print zones scale with the sachet, including market and tray sizes. */
+.pack-print { container-type:inline-size; }
+.pack-print .pack-illustration,.mini-bag .pack-print .pack-illustration { top:26%; left:17%; width:66%; height:39%; overflow:hidden; }
+.pack-print[data-pack-design] .pack-banner { inset:69% 9% 9%; transform:none; clip-path:none; border-radius:3px; }
+.pack-print .pack-edition,.mini-bag .pack-print .pack-edition,.market-pack-art .pack .pack-print .pack-edition { top:14%; left:10%; max-width:65%; font-size:3.1cqw; line-height:1.4; letter-spacing:.65cqw; }
+.pack-print .pack-stamp,.mini-bag .pack-print .pack-stamp,.market-pack-art .pack .pack-print .pack-stamp { top:14%; right:10%; width:11%; min-width:0; height:8%; padding:0; font-size:4cqw; letter-spacing:0; }
+.pack .pack-print .pack-title,.mini-bag .pack-print .pack-title,.market-pack-art .pack .pack-print .pack-title,.theme-choice .market-pack-art .pack .pack-print .pack-title { top:71%; left:12%; right:12%; height:13%; display:flex; justify-content:center; align-items:center; margin:0; font-size:var(--pack-title-size,10cqw); line-height:1.15; letter-spacing:0; overflow-wrap:anywhere; white-space:normal; text-wrap:balance; }
+.pack .pack-print .pack-subtitle,.mini-bag .pack-print .pack-subtitle,.market-pack-art .pack .pack-print .pack-subtitle { top:85%; left:12%; right:12%; height:4%; margin:0; display:flex; align-items:center; justify-content:center; font-size:2.7cqw; line-height:1.2; letter-spacing:.35cqw; white-space:nowrap; }
+.pack-print .pack-footer,.mini-bag .pack-print .pack-footer,.market-pack-art .pack .pack-print .pack-footer { bottom:5.5%; font-size:2.2cqw; letter-spacing:1.3cqw; }

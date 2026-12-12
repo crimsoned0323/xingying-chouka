@@ -87,3 +87,38 @@ body.dark .trophy-receipt { background:#213d34; border-color:#3e6c55; color:#acd
  .trophy-entry-head h3 { font-size:15px; }.trophy-entry-state { padding:5px 6px; }
 }
 @media(prefers-reduced-motion:reduce) { .trophy-receipt { animation:none; }.trophy-claim { transition:none; } }
+/* Reference-inspired trophy rows: the whole summary opens its milestones. */
+.trophy-list { display:flex; flex-direction:column; gap:10px; }
+.trophy-entry { padding:0; overflow:hidden; border-radius:18px; }
+.trophy-row { display:flex; align-items:center; padding:6px 18px 6px 8px; gap:10px; }
+.trophy-row-toggle { display:flex; align-items:center; gap:18px; flex:1; min-width:0; min-height:108px; padding:14px; border:0; border-radius:12px; background:transparent; color:var(--text); text-align:left; }
+.trophy-row-toggle:hover { background:color-mix(in srgb,var(--trophy-tint) 55%,transparent); }
+.trophy-row-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.trophy-cup { display:grid; place-items:center; flex:none; width:56px; height:62px; color:#bcc0ce; filter:drop-shadow(0 4px 4px #51466316); }
+.trophy-cup svg { width:40px; height:44px; }
+.trophy-cup.bronze { color:#bd8966; }.trophy-cup.silver { color:#9aa8bf; }.trophy-cup.gold { color:#c9a04e; }.trophy-cup.violet { color:#aa82d7; }.trophy-cup.rainbow { color:#bc86cb; background:linear-gradient(135deg,#e7c78620,#b7dce550,#d7a8ef30); border-radius:50%; }
+.trophy-main { display:flex; flex-direction:column; gap:9px; flex:1; min-width:0; }
+.trophy-row-heading { display:flex; gap:12px; align-items:center; justify-content:space-between; }
+.trophy-row-heading>b { font-size:16px; line-height:1.45; overflow-wrap:anywhere; }
+.trophy-pips { display:flex; gap:4px; flex-shrink:0; }.trophy-pips i { width:7px; height:7px; border-radius:50%; background:var(--line); }.trophy-pips i.on { background:#ad91cf; }.trophy-pips i.pending { background:#d4ad5d; box-shadow:0 0 0 2px #d4ad5d1f; }
+.trophy-row-goal { color:var(--muted); font-size:12px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.trophy-main progress { width:100%; height:4px; }
+.trophy-chevron { color:var(--muted); width:16px; text-align:center; font-size:18px; }
+.trophy-row-action { width:90px; flex:none; text-align:center; }.trophy-row-action .trophy-claim { width:100%; }
+.trophy-details { padding:0 26px 8px 100px; }.trophy-details[hidden] { display:none; }
+.trophy-details .trophy-description { min-height:0; margin:2px 0 14px; }
+.trophy-history li { min-height:52px; }.trophy-history small { font-size:12px; }.trophy-history b { font-size:13px; }
+.trophy-categories { flex-wrap:wrap; overflow:visible; margin:0; gap:7px; }
+.trophy-categories .pill { flex-shrink:1; }.trophy-categories .pill small { display:none; }
+@media(max-width:680px) {
+ .trophy-row { gap:5px; padding:3px 12px 3px 0; }.trophy-row-toggle { gap:9px; padding:12px 9px; min-height:104px; }
+ .trophy-cup { width:36px; height:48px; }.trophy-cup svg { width:30px; height:35px; }
+ .trophy-row-heading { align-items:flex-start; flex-direction:column; gap:6px; }.trophy-row-heading>b { font-size:14px; }
+ .trophy-main { gap:7px; }.trophy-row-goal { font-size:11px; }.trophy-pips i { width:6px; height:6px; }
+ .trophy-row-action { width:70px; }.trophy-row-action .trophy-claim { padding:8px 5px; font-size:11px; }
+ .trophy-waiting { font-size:10px; }.trophy-chevron { width:10px; font-size:16px; }
+ .trophy-details { padding:0 18px 6px 54px; }.trophy-categories { margin:0; padding-right:0; }
+ .trophy-categories .pill { min-height:40px; padding:8px 11px; font-size:12px; }
+}
+.trophy-list { align-items:stretch; }
+/* Detail cards always fill their photo frame; the full-photo viewer stays uncropped. */
