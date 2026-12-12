@@ -75,6 +75,7 @@
   ['socialite-kirara','UR','名媛花姐','明日花绮罗专属游戏称号，由用户指定。'],
   ['han-writer-pick','UR','韩姓作家实名推荐','松岛枫专属游戏称号，由用户指定。'],
   ['knowing-muto-ran','UR','生平不识武藤兰','朝河兰专属游戏称号，由用户指定。'],
+  ['strongest-android','SSR','最强人造人','深田咏美专属游戏称号，由用户指定。'],
   ['ancient-superstar','UR','上古超级巨星','高树玛利亚专属游戏称号，由用户指定。'],
   ['platonic-sex','UR','《柏拉图式性爱》','饭岛爱专属游戏称号，由用户指定。'],
   ['youtube','SSR','超一流 YouTuber','本人官方主频道订阅数 ≥100 万，须有日期；历史里程碑记录明确下限，不表述为实时订阅数。'],
@@ -104,7 +105,7 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs','three-ki','socialite-kirara','han-writer-pick','platonic-sex','knowing-muto-ran','ancient-superstar']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs','three-ki','socialite-kirara','han-writer-pick','platonic-sex','knowing-muto-ran','ancient-superstar','strongest-android']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  function reviewedPromotion(x,personId){
