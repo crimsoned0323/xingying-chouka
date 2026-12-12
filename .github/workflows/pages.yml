@@ -32,8 +32,7 @@ jobs:
       - name: 整理网页文件
         run: |
           mkdir _site
-          cp index.html *.js *.css .nojekyll _site/
-          cp -R assets _site/assets
+          cp .nojekyll _site/
           cp github-migration.html _site/index.html
       - name: 上传网页
         uses: actions/upload-pages-artifact@v4
