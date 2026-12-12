@@ -60,6 +60,17 @@ check('暂停可以连续重复触发且互不叠加', () => {
 });
 
 const concurrent = new VisitorGate(context());
+check('管理员提前开放仅作用于指定暂停轮次，后续仍正常触发暂停', () => {
+  const ctx = context(), initial = new VisitorGate(ctx);
+  for(let i=0;i<100;i++)initial.check(randomUUID(),true,now);
+  assert.equal(new VisitorGate(ctx,{REOPEN_CYCLE:'2'}).check(null,false,now+1).open,false);
+  const reopened = new VisitorGate(ctx,{REOPEN_CYCLE:'1'});
+  assert.deepEqual(reopened.check(null,false,now+1),{open:true,total:0,limit:100,cycle:2,reopensAt:null,serverTime:now+1});
+  assert.equal(new VisitorGate(ctx).check(null,false,now+2).open,true,'removing override retains the new cycle');
+  for(let i=0;i<100;i++)reopened.check(randomUUID(),true,now+3);
+  const pausedAgain = new VisitorGate(ctx,{REOPEN_CYCLE:'1'}).check(null,false,now+4);
+  assert.equal(pausedAgain.cycle,2);assert.equal(pausedAgain.open,false);assert.equal(pausedAgain.reopensAt,now+3+day);
+});
 await Promise.all(Array.from({ length: 150 }, (_, i) => concurrent.fetch(new Request('https://internal/', { method: 'POST', body: JSON.stringify({ visitor: randomUUID(), countVisit: true }) }))));
 check('150个并发请求最多只计入100人', () => assert.equal(concurrent.check(null, false).total, 100));
 assert.equal((await concurrent.fetch(new Request('https://internal/', {method:'GET'}))).status, 405);

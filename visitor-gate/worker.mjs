@@ -4,8 +4,10 @@ const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
 
 // One SQLite-backed Durable Object serializes the whole site's visitor count.
 export class VisitorGate {
-  constructor(ctx) {
+  constructor(ctx, env = {}) {
     this.ctx = ctx;
+    // Operator-only deployment setting, restricted to one exact paused cycle.
+    this.reopenCycle = /^[1-9]\d*$/.test(String(env.REOPEN_CYCLE || '')) ? Number(env.REOPEN_CYCLE) : null;
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS gate (id INTEGER PRIMARY KEY CHECK(id=1), cycle INTEGER NOT NULL, total INTEGER NOT NULL, reopens_at INTEGER NOT NULL)');
     this.sql.exec('INSERT OR IGNORE INTO gate VALUES (1, 1, 0, 0)');
@@ -15,7 +17,7 @@ export class VisitorGate {
   check(visitor, countVisit, now = Date.now()) {
     return this.ctx.storage.transactionSync(() => {
       let state = this.sql.exec('SELECT cycle, total, reopens_at FROM gate WHERE id=1').one();
-      if (state.reopens_at && now >= state.reopens_at) {
+      if (state.reopens_at && (now >= state.reopens_at || state.cycle === this.reopenCycle)) {
         this.sql.exec('DELETE FROM visitors');
         this.sql.exec('UPDATE gate SET cycle=cycle+1, total=0, reopens_at=0 WHERE id=1');
         state = { cycle: state.cycle + 1, total: 0, reopens_at: 0 };
