@@ -333,7 +333,9 @@
    const highest=family.find(id=>out.some(x=>x.id===id));
    for(let i=out.length-1;i>=0;i--)if(family.includes(out[i].id)&&out[i].id!==highest)out.splice(i,1);
   }
-  return out.sort((a,b)=>ranks[b.rarity]-ranks[a.rarity]||definitions.findIndex(x=>x.id===(a.definitionId||a.id))-definitions.findIndex(x=>x.id===(b.definitionId||b.id))||(b.year||0)-(a.year||0)||(b.half||'').localeCompare(a.half||''));
+  // Lead with personal UR titles; retain every badge and the rarity-first order.
+  const urTitlePriority=a=>a.rarity==='UR'?(a.status==='用户指定'&&designationBadges.has(a.id)?2:a.status==='游戏设定'?1:0):0;
+  return out.sort((a,b)=>ranks[b.rarity]-ranks[a.rarity]||urTitlePriority(b)-urTitlePriority(a)||definitions.findIndex(x=>x.id===(a.definitionId||a.id))-definitions.findIndex(x=>x.id===(b.definitionId||b.id))||(b.year||0)-(a.year||0)||(b.half||'').localeCompare(a.half||''));
  }
  return {definitions,build,cardOverride,isReleaseListFact:releaseListFact,isPromotionFact:promotionFact,isUserCardDesignation:userCardDesignation,isReviewedPromotion:reviewedPromotion};
 });
