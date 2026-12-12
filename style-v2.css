@@ -776,6 +776,21 @@ body.dark .result-next-rail .next-button { color:#c5b5f4; }
 }
 
 /* Keep card dialogs within the viewport, including long labels and source strings. */
+.compact-profile.long-card .hero-photo .art { aspect-ratio:1.32; max-height:330px; }
+.compact-profile.long-card .hero-body { display:flex; flex-direction:column; min-height:560px; }
+.compact-profile .hero-body>.name-row,.compact-profile .hero-body>.identity,.compact-profile .long-section { flex-shrink:0; }
+.compact-profile .label-history { margin-top:auto; }
+.compact-profile .label-tags { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.compact-profile .label-chip { display:flex; align-items:center; min-height:36px; padding:6px 9px; font-size:11px; }
+.card-overflow { margin-top:8px; min-width:0; }
+.card-overflow>summary { display:flex; justify-content:center; align-items:center; min-height:36px; gap:6px; cursor:pointer; list-style:none; font-size:11px; color:var(--muted); border-radius:8px; background:#8e80af0a; }
+.card-overflow>summary::-webkit-details-marker { display:none; }
+.card-overflow>summary:after { content:'⌄'; }
+.card-overflow[open]>summary:after { content:'⌃'; }
+.card-overflow .less-label,.card-overflow[open] .more-label { display:none; }
+.card-overflow[open] .less-label { display:inline; }
+.card-overflow>summary:focus-visible { outline:2px solid var(--card-accent,#9670df); outline-offset:2px; }
+.card-overflow .special-grid,.card-overflow .label-tags { margin-top:8px; }
 .modal-controls { position:sticky; top:0; z-index:8; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin-bottom:10px; }
 dialog .modal-controls .close { position:static; float:none; margin-left:auto; flex-shrink:0; }
 .detail-favorite { flex-shrink:0; color:#bd6f9c; font-size:25px; width:44px; height:44px; }

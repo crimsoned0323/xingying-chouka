@@ -245,10 +245,12 @@ function cardTalents(p){
  return list.slice(0,3);
 }
 function talentsHtml(p){const talents=cardTalents(p);return '<section class="long-section talent-section"><h3>人物天赋 <span>TALENTS</span></h3>'+(talents.length?talents.map(t=>'<div class="talent-item"><i aria-hidden="true">'+t.symbol+'</i><div><strong>'+esc(t.name)+'</strong><small>'+t.status+'</small><p>'+esc(t.description)+'</p></div></div>').join(''):'<p class="talent-empty">尚无已解锁天赋 · 等待更多职业证据</p>')+'<p class="talent-note">收藏徽记 · 本版不增加抽取概率或收益</p></section>';}
-function specialAttributesHtml(p,{links=true}={}){
+function specialAttributesHtml(p,{links=true,compact=false}={}){
  const engine=typeof HoshiSpecialAttributes!=='undefined'?HoshiSpecialAttributes:null,items=engine?attributesFor(p):[];
  if(!items.length)return '';
- return '<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="special-grid">'+items.map(t=>'<details class="special-attribute special-'+t.rarity+'"><summary><b>'+t.rarity+'</b><span>'+esc(t.label)+'</span></summary><p>'+esc(t.detail)+'</p><small>'+esc(t.status)+' · '+esc(t.rule)+'</small>'+(links?'<div>'+t.sourceUrls.map((s,i)=>'<a href="'+sourceUrl(s)+'" target="_blank" rel="noopener noreferrer">依据 '+(i+1)+' ↗</a>').join(' ')+'</div>':'')+'</details>').join('')+'</div></section>';
+ const render=t=>'<details class="special-attribute special-'+t.rarity+'"><summary><b>'+t.rarity+'</b><span>'+esc(t.label)+'</span></summary><p>'+esc(t.detail)+'</p><small>'+esc(t.status)+' · '+esc(t.rule)+'</small>'+(links?'<div>'+t.sourceUrls.map((s,i)=>'<a href="'+sourceUrl(s)+'" target="_blank" rel="noopener noreferrer">依据 '+(i+1)+' ↗</a>').join(' ')+'</div>':'')+'</details>';
+ const visible=compact?items.slice(0,3):items,extra=compact?items.slice(3):[];
+ return '<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="special-grid">'+visible.map(render).join('')+'</div>'+(extra.length?'<details class="card-overflow"><summary><span class="more-label">其余 '+extra.length+' 项属性</span><span class="less-label">收起属性</span></summary><div class="special-grid">'+extra.map(render).join('')+'</div></details>':'')+'</section>';
 }
 function birthplaceText(p){
  const place=String(p.publicFacts?.birthplace?.value||'').replace(/\{\{JPN\}\}/g,'日本').replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g,'$1').replace(/<ref[\s\S]*?<\/ref>/gi,'').replace(/<[^>]*>/g,'').trim();
@@ -257,10 +259,12 @@ function birthplaceText(p){
 function cardBasicRows(p){const b=p.biography||{},h=p.publicFacts?.height,m=b.measurements;return [['入行年份',b.careerStart?.value?.slice(0,4)||'待补充'],['身高',h?.unit==='cm'&&Number.isFinite(h.value)&&h.value>=120&&h.value<=220?h.value+' cm':'待补充'],['胸 / 腰 / 臀',m?['bust','waist','hips'].map(k=>m.value[k]??'—').join(' / ')+' cm':'待补充'],['出生地',birthplaceText(p)||'待补充']];}
 function cardBasicsHtml(p,{concealed=false}={}){const m=p.biography?.measurements;return '<section class="long-section card-basics"><h3>人物资料 <span>IDENTITY</span></h3><dl>'+cardBasicRows(p).map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+(concealed?'未知？':esc(value))+'</dd></div>').join('')+'</dl>'+(concealed?'':'<small>身体数值为来源档案记录'+(m?.asOf?' · '+esc(m.asOf):'')+'；非实时测量。</small>')+'</section>';}
 function cardLabels(p){return (p.biography?.labels||[]).filter(x=>x.value&&sourceUrl(x.sourceUrl));}
-function labelTagsHtml(p){
+function labelTagsHtml(p,{compact=false}={}){
  const labels=cardLabels(p);
  if(!labels.length)return '';
- return '<section class="long-section label-history"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags">'+labels.map(x=>'<span class="attribute-chip label-chip"'+(x.basis?' title="'+esc(x.basis)+'"':'')+'>'+esc(x.value)+'</span>').join('')+'</div><small>部分清单 · 不代表当前所属或合作先后顺序。</small></section>';
+ const render=x=>'<span class="attribute-chip label-chip"'+(x.basis?' title="'+esc(x.basis)+'"':'')+'>'+esc(x.value)+'</span>';
+ const visible=compact?labels.slice(0,4):labels,extra=compact?labels.slice(4):[];
+ return '<section class="long-section label-history"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags">'+visible.map(render).join('')+'</div>'+(extra.length?'<details class="card-overflow"><summary><span class="more-label">其余 '+extra.length+' 个厂牌</span><span class="less-label">收起厂牌</span></summary><div class="label-tags">'+extra.map(render).join('')+'</div></details>':'')+'<small>部分清单 · 不代表当前所属或合作先后顺序。</small></section>';
 }
 function careerSummary(p){
  const b=p.biography||{},d=b.duration,releases=b.originalReleaseCount,entries=b.listedWorkEntries,award=p.evidenceRating?.dimensions.awards;
@@ -270,8 +274,8 @@ function careerSummary(p){
  return '<div class="metric-row long-metrics">'+rows.map(([label,value,note])=>'<div title="'+esc(note)+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+esc(label==='档案年限'?'区间估算':releases&&label==='去重原创'?'来源统计':label==='已收集条目'?'部分清单':'最高层级')+'</small></div>').join('')+'</div>';
 }
 function evidenceHero(p,{concealed=false}={}){
- const attributes=concealed?'<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':specialAttributesHtml(p,{links:false});
- const labels=concealed?'<section class="long-section label-history"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':labelTagsHtml(p);
+ const attributes=concealed?'<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':specialAttributesHtml(p,{links:false,compact:true});
+ const labels=concealed?'<section class="long-section label-history"><h3>历经厂牌 <span>LABELS</span></h3><div class="label-tags"><span class="attribute-chip label-chip">未知？</span></div></section>':labelTagsHtml(p,{compact:true});
  return '<article class="hero-card long-card compact-profile '+p.rarity+(concealed?' undiscovered':'')+'"><div class="hero-photo">'+art(p,true)+(concealed?'':'<button class="image-expand" data-action="photo" data-id="'+p.id+'" aria-label="查看大图">⤢</button>')+'</div><div class="hero-body"><div class="name-row"><h2>'+esc(p.name)+'</h2>'+(concealed?badge(p):'<button class="card-rarity-button" data-action="score" data-id="'+p.id+'" aria-label="查看品级依据">'+badge(p)+'</button>')+'</div><p class="identity">'+esc(p.jp||p.en||'')+'</p>'+cardBasicsHtml(p,{concealed})+attributes+labels+'</div></article>';
 }
 
