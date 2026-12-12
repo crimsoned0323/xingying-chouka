@@ -8,7 +8,9 @@
   const ODDS_LIMIT=Object.freeze({N:.55,R:.25,SR:.15,SSR:.04,UR:.01});
   const VALUE=Object.freeze({N:1,R:2,SR:5,SSR:20,UR:100});
   const COST=Object.freeze({N:20,R:50,SR:150,SSR:400,UR:1200});
-  const EXP=Object.freeze({N:1,R:2,SR:5,SSR:10,UR:50});
+  // Keep ten XP per level, but temper rare-card XP and the resulting chest loop.
+  // Existing levels and partial XP remain earned; only future draws use this table.
+  const EXP=Object.freeze({N:1,R:2,SR:3,SSR:5,UR:10});
   const PITY=Object.freeze({sr:10,ssr:50,urFirst:50,ur:80});
   const PACK_TYPES=Object.fromEntries([
     ['basic','基础包',1,'N',TIERS,true,false],
@@ -397,10 +399,10 @@
     pity:'10 抽内 SR 或以上、50 抽内 SSR 或以上；首张 UR 50 抽内，此后每 80 抽内。高档重置自身及所有低档计数。卡池缺少对应档位时，该档保底等待可兑现的卡池。',
     ten:'星尘兑换的十连包含 10 张，若前 9 张没有 SSR 或以上，第 10 张保证 SSR 或以上；缺少 SSR 时回退至卡池最高的较低档，不把缺失的 SSR 直接升级为必得 UR。基础包连开不享独立十连包保证。',
     inventory:'初始 10 个基础包，每 3 分钟可领 5 个；市场货架每 8 分钟刷新。保留的是未开卡包，明确选择保留包仍可开启；全部开跳过保留包。',
-    experience:'免费包和升级宝箱掉落的包，N/R/SR/SSR/UR 分别获得 1/2/5/10/50 经验；每 10 经验升一级并获得 1 个宝箱，xp 为当前等级余数。星尘兑换的十连包和单卡不加经验。旧存档不按历史等级补发宝箱，新增升级正常领取。',
+    experience:'非星尘兑换卡包按每张卡计经验：N 1、R 2、SR 3、SSR 5、UR 10，重复卡相同。每 10 经验升一级并获得 1 个宝箱。领取卡包、打开宝箱、达成成就本身不加经验；奖励包在开出卡片时计入。星尘兑换的卡包和单卡不加经验。已有等级、经验和宝箱保留，新抽卡使用当前规则。',
     chests:'每箱掉落1包，基础/普通/蓝/紫/金分组60/20/10/5/5。主题包只出对应人物，普通3或5张、蓝3张、紫与金1张；荣誉类纯高品级主题只提供星尘兑换。开箱本身不加经验。',
     duplicates:'新抽到重复卡自动获得1/2/5/20/100星尘，同时保留收藏副本数量；已结算副本不可再次回收赚取星尘。旧存档未结算的重复副本仍可手动回收，收藏人物受保护。',
-    economy:'随机十连100星尘；三种轮换主题十连100，仅使用预期重复回报不超过90的主题。自选主题十连150，只有N/R的30；高价值主题按预期回报的110%向上取整至10定价。单卡20/50/150/400/1200，仅可兑换未获得人物。全部兑换不加经验。免费货架每5分钟刷新6包，普通/蓝/紫/金权重30/12/6/2。',
+    economy:'随机十连100星尘；三种轮换主题十连100，仅使用预期重复回报不超过90的主题。自选主题十连150，只有N/R的30；高价值主题按预期回报的110%向上取整至10定价。单卡20/50/150/400/1200，仅可兑换未获得人物。全部兑换不加经验。免费货架每8分钟刷新6包，普通/蓝/紫/金权重30/12/6/2。',
     level50:'首次达到 Lv.50 自动发放 1 个 UR 典藏包，必得 1 张 UR，整份存档只发放一次；已有 Lv.50 及以上存档补发一次。仓库满时保留奖励资格，腾出位置后发放。当前卡池没有 UR 时不消耗该包，不降级出卡。'
   });
   return {ODDS,ODDS_LIMIT,VALUE,COST,EXP,PITY,PACK_TYPES,CHEST_ODDS,CHEST_WEIGHTS,SHELF_WEIGHTS,FREE_INTERVAL,FREE_PACKS,TEN_COST,SHELF_INTERVAL,SHOP_PACKS,metadata,configureThemes,themeKinds,packInfo,canOpenPack,tenReturn,pickThemePrice,shopOffers,shelfKinds,sameCap,fresh,normalize,valid,levelOdds,odds,pityLeft,roll,draw,grantLevelReward,addPacks,holdPack,claimFree,refreshMarket,claimShelf,goldNeed,claimGold,openInventoryPack,openChest,openAllChests,recyclePlan,recycle,buy,buyPack};
