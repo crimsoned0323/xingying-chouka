@@ -13,3 +13,8 @@ app.click('detail',{id:'Q2426408'});html=app.elements.get('#modal').innerHTML;as
 app.click('eleven-slot',{slot:'0'});assert.doesNotMatch(app.elements.get('#modal').innerHTML,/移除此位置卡牌/);
 assert.equal(app.read('JSON.stringify(state)'),before);
 console.log('PASS overview retains every attribute and label, opens explanations, conceals unowned facts and never changes collection or lineup.');
+const rare=full.filter(p=>['UR','SSR'].includes(p.rarity));
+const quotes=boot({},{data:{precomputed:1,meta:{},themes:[],people:rare}});
+for(const p of rare){assert.match(quotes.read(`cardQuote(BY_ID.get(${JSON.stringify(p.id)}))`),/overview-quote/,p.name);assert.doesNotMatch(quotes.read(`detailCard(BY_ID.get(${JSON.stringify(p.id)}),{concealed:true})`),/overview-quote/);}
+assert.doesNotMatch(app.read('detailCard(BY_ID.get("Q9305078"))'),/overview-note|身体数值为历史档案/);
+console.log('PASS all 99 rare cards show attributed lines, with no footer note or unrevealed quote leaks.');

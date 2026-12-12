@@ -860,3 +860,19 @@ dialog .modal-controls .close { position:static; float:none; margin-left:auto; f
 @media(max-width:600px) { .overview-photo { width:88px; }.overview-photo .art img { height:auto; max-height:140px; } }
 @media(max-height:680px) { .overview-photo { width:74px; }.overview-photo .art img { height:auto; max-height:112px; } }
 .overview-photo .image-expand { position:absolute; }
+/* Center the heart geometrically and keep focus feedback inside its button. */
+#modal .detail-favorite { display:grid; place-items:center; padding:0; line-height:1; }
+#modal .detail-favorite:focus { outline:none; }
+#modal .detail-favorite:focus-visible { box-shadow:inset 0 0 0 1px #bd6f9c; }
+.detail-favorite svg { display:block; width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round; }
+.detail-favorite[aria-pressed="true"] svg { fill:currentColor; }
+.overview-photo .image-expand { display:grid; place-items:center; width:28px; height:28px; padding:0; border:1px solid #ffffff9c; border-radius:50%; background:#34344670; color:white; line-height:1; box-shadow:0 2px 5px #0002; backdrop-filter:blur(6px); }
+.overview-quote { margin:12px 0 0; padding:9px 12px; border-left:2px solid #bf99d3; border-radius:0 8px 8px 0; background:#bd99d30b; }
+.overview-quote p { margin:0; font-family:'Noto Serif SC','Microsoft YaHei',serif; font-size:14px; line-height:1.65; }
+.overview-quote footer { color:var(--muted); font-size:10px; text-align:right; margin-top:3px; }.overview-card.SSR .overview-quote { border-color:#c2a163; background:#c2a1630b; }
+@media(max-width:600px) { .overview-quote { margin-top:9px; padding:6px 9px; }.overview-quote p { font-size:12px; line-height:1.55; }.overview-quote footer { font-size:9px; } }
+@media(max-height:680px) { .overview-quote { margin-top:6px; padding:5px 8px; }.overview-quote p { font-size:11px; line-height:1.4; }.overview-section { margin-top:6px; padding-top:6px; }.overview-section h3 { margin-bottom:6px; }.overview-attribute { min-height:28px; padding:4px 6px; } }
+/* Consistent portrait footprint for both landscape and portrait source images. */
+.overview-photo .art,.hero-card.UR .overview-photo .art { width:100%; aspect-ratio:3/4; height:auto; overflow:hidden; }
+.overview-photo .art img { width:100%; height:100%; max-height:none; object-fit:cover!important; position:absolute; inset:0; }
+.overview-photo .image-expand { z-index:3; }
