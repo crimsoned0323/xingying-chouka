@@ -71,6 +71,7 @@
   ['marina-mom','SSR','白妈','白石茉莉奈专属游戏属性，由用户指定。'],
   ['dmm-topic','SSR','DMM话题奖','户田真琴专属游戏属性，由用户指定。'],
   ['divine-legs','SSR','神级美腿','星宫一花专属游戏属性，由用户指定。'],
+  ['three-ki','SSR','三希','希志爱野、希岛爱里、希美真由的组合游戏属性，由用户指定。'],
   ['youtube','SSR','超一流 YouTuber','本人官方主频道订阅数 ≥100 万，须有日期；历史里程碑记录明确下限，不表述为实时订阅数。'],
   ['director','SSR','导演','有来源明确记载的导演署名或职业经历。'],
   ['coser','SR','coser','按用户明确指定授予的角色扮演活动称号；不从照片、作品标题或一般爱好自动推断职业身份。'],
@@ -98,7 +99,7 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs','three-ki']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  function reviewedPromotion(x,personId){
