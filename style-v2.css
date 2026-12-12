@@ -885,3 +885,16 @@ dialog .modal-controls .close { position:static; float:none; margin-left:auto; f
 #modal .full-photo { display:flex; justify-content:center; align-items:center; width:auto; height:auto; max-height:none; margin:0; border-radius:12px; overflow:hidden; }
 #modal .full-photo img { display:block; width:auto; height:auto; max-width:min(900px,calc(100vw - 52px)); max-height:calc(100dvh - 108px); margin:0; object-fit:contain; border-radius:12px; }
 @media(max-width:480px) { #modal:has(.full-photo) { padding:10px; border-radius:16px; } #modal .photo-viewer-title { font-size:16px; } }
+
+/* A shared iridescent frame identifies UR attributes on cards and detail panels. */
+.attribute-chip.attribute-UR,.overview-attribute.special-UR,.special-attribute.special-UR {
+ border-color:transparent;
+ background:linear-gradient(115deg,#fff0f8,#fff8df 35%,#e6faf2 67%,#eeeaff) padding-box,linear-gradient(110deg,#e993c5,#dfbf60 35%,#72c9b7 67%,#a38ce0) border-box;
+ color:#654b80;
+}
+.overview-attribute.special-UR b,.special-attribute.special-UR summary b { color:#9254ad; }
+.dark .attribute-chip.attribute-UR,.dark .overview-attribute.special-UR,.dark .special-attribute.special-UR {
+ background:linear-gradient(115deg,#412e48,#403c2c 35%,#243d3b 67%,#33304e) padding-box,linear-gradient(110deg,#e993c5,#dfbf60 35%,#72c9b7 67%,#a38ce0) border-box;
+ color:#f0e6ff;
+}
+.dark .overview-attribute.special-UR b,.dark .special-attribute.special-UR summary b { color:#e4b7f5; }

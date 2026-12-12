@@ -32,10 +32,15 @@
     const goals=[...new Set(targets)].filter(n=>Number.isSafeInteger(n)&&n>0&&(maximum===null||n<=maximum)).sort((a,b)=>a-b);
     const rows=goals.map(target=>({target,key:`${id}:${target}`}));
     if(maximum!==null&&maximum>0&&!goals.includes(maximum))rows.push({target:maximum,key:`${id}:complete`,completion:true});
-    return rows.map((row,index)=>{
-      const grade=Math.min(4,startGrade+index);
-      return Object.freeze({...row,index,rarity:TIERS[grade],reward:Object.freeze({kind:REWARD_KINDS[grade],count:1})});
+    // Keep old receipt keys while raising goals. Capped goals share one reward.
+    const harder=[];
+    rows.forEach((row,index)=>{
+      const target=row.completion?row.target:Math.min(maximum===null?Infinity:maximum,row.target*3);
+      const grade=Math.min(4,startGrade+index),prior=harder.find(stage=>stage.target===target);
+      if(prior){prior.claimKeys.push(row.key);prior.grade=Math.max(prior.grade,grade);if(row.completion){prior.key=row.key;prior.completion=true;}}
+      else harder.push({...row,target,grade,claimKeys:[row.key]});
     });
+    return harder.map(({grade,...row},index)=>Object.freeze({...row,index,claimKeys:Object.freeze(row.claimKeys),rarity:TIERS[grade],reward:Object.freeze({kind:REWARD_KINDS[grade],count:1})}));
   }
   function compile(peopleInput,themesInput){
     const source=Array.isArray(peopleInput)?peopleInput:EMPTY;
@@ -136,7 +141,7 @@
     const achievements=compiled.definitions.map(def=>{
       const value=compiled.evaluators.get(def.id)(stats);
       const rows=def.stages.map(stage=>{
-        const claimed=claims.has(stage.key),achieved=claimed||value>=stage.target;
+        const claimed=(stage.claimKeys||[stage.key]).some(key=>claims.has(key)),achieved=claimed||value>=stage.target;
         return {...stage,achieved,claimed,claimable:achieved&&!claimed};
       });
       const nextStage=rows.find(s=>!s.claimed)||rows[rows.length-1];
@@ -160,7 +165,7 @@
     if(!next||!Array.isArray(next.packs)||next.packs.length!==oldCount+stage.reward.count)throw new Error('卡包未成功入库，请重试');
     const added=next.packs.slice(oldCount);
     if(added.some(p=>p.kind!==stage.reward.kind))throw new Error('卡包未成功入库，请重试');
-    next.achievementClaims=[...new Set([...strings(state.achievementClaims),stage.key])];
+    next.achievementClaims=[...new Set([...strings(state.achievementClaims),...(stage.claimKeys||[stage.key])])];
     return next;
   }
   return {GROUPS,createCatalog,definitions:createCatalog,progress,claim};
