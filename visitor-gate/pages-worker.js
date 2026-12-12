@@ -59,7 +59,7 @@ export default {
       if (home) Object.entries(NO_STORE).forEach(([name, value]) => response.headers.set(name, value));
       // Content-addressed display copies can be reused without another download.
       // Document and status requests still enforce the live visitor gate.
-      else if (asset.ok && /^\/assets\/portrait-display\/[a-f0-9]{24}-(thumb|display)\.webp$/.test(url.pathname)) response.headers.set('Cache-Control', 'private, max-age=31536000, immutable');
+      else if (asset.ok && (/^\/assets\/portrait-display\/[a-f0-9]{24}-(thumb|display)\.webp$/.test(url.pathname) || /^\/assets\/runtime\/(catalog|app|styles|details)-[a-f0-9]{24}\.(js|css|json)$/.test(url.pathname))) response.headers.set('Cache-Control', 'private, max-age=31536000, immutable');
     }
     if (documentVisit && !validCookie) response.headers.append('Set-Cookie', `${COOKIE}=${visitor}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`);
     if (request.method === 'HEAD') return new Response(null, response);

@@ -13,6 +13,7 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const TARGET_CHUNK_BYTES = 8 * 1024 * 1024;
 const MAX_FILES = 20000;
 const DATA_SCRIPT = 'people-data.js';
+const runtime = require('./build-runtime.cjs');
 
 function entryResources(html) {
   return [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => match[1]);
@@ -73,30 +74,26 @@ function verifyPagesOutput(expectedData = sourceData()) {
   }
 
   const scripts = [...html.matchAll(/<script\s+(?:defer\s+)?src="([^"]+)"\s*><\/script>/g)].map(match => match[1]);
-  const chunks = scripts.filter(name => /^data\/people-\d{3}\.js$/.test(name));
-  assert(chunks.length > 1, 'Expected multiple data chunks');
-  assert.deepEqual(scripts.filter(name => name !== 'visit-guard.js').slice(0, chunks.length), chunks, 'Data chunks must load in order before the app');
-  assert.deepEqual(chunks, [...chunks].sort(), 'Data chunk sequence must be stable');
-
+  const catalog = scripts.find(name => /^assets\/runtime\/catalog-[a-f0-9]{24}\.js$/.test(name));
+  assert(catalog && scripts.length === 2, 'Only compact catalog and app bundle load at startup');
+  assert.equal(scripts[0], catalog, 'Catalog executes before app');
   const context = { window: {} };
-  for (const chunk of chunks) {
-    vm.runInNewContext(fs.readFileSync(localFile(OUTPUT, chunk), 'utf8'), context, { filename: chunk, timeout: 15000 });
-  }
-  // JSON normalization makes the comparison independent of VM prototypes.
+  vm.runInNewContext(fs.readFileSync(localFile(OUTPUT, catalog), 'utf8'), context);
   const deployedData = JSON.parse(JSON.stringify(context.window.HOSHI_DATA));
-  assert.deepEqual(deployedData, expectedData, 'Deployment must preserve every source data field');
-  assert.deepEqual(Object.keys(context.window), ['HOSHI_DATA'], 'Chunks must not introduce extra window globals');
-  assert.equal(deployedData.people.length, 3980, 'Expected 3980 people');
-  assert.equal(new Set(deployedData.people.map(person => person.id)).size, deployedData.people.length, 'Duplicate person IDs');
-
-  const portraits = portraitFiles(deployedData);
-  for (const portrait of portraits) {
-    assert(fs.statSync(localFile(OUTPUT, portrait)).size > 0, `Missing portrait: ${portrait}`);
-  }
+  assert.equal(deployedData.precomputed, 1);
+  const expected = runtime.prepare(expectedData);
+  const detailFiles = [...new Set(deployedData.people.map(p=>p.detailFile))];
+  const full = detailFiles.flatMap(file=>JSON.parse(fs.readFileSync(localFile(OUTPUT,file),'utf8')));
+  assert.deepEqual(full, expected.full, 'On-demand archive preserves all prepared records and evidence');
+  assert.deepEqual(deployedData.themes, expected.themes, 'Theme membership and tiers unchanged');
+  assert.deepEqual(deployedData.people.map(({detailFile,...p})=>p), JSON.parse(JSON.stringify(expected.full.map(runtime.compact))), 'Startup fields match full records');
+  assert.equal(new Set(deployedData.people.map(p=>p.id)).size,deployedData.people.length);
+  const portraits = portraitFiles(expectedData);
+  for (const portrait of portraits) assert(fs.statSync(localFile(OUTPUT, portrait)).size > 0, `Missing portrait: ${portrait}`);
   const files = allFiles(OUTPUT);
   assert(files.length < MAX_FILES, `Too many deployment files: ${files.length}`);
   assert(!files.includes(DATA_SCRIPT), 'Oversized source must not be uploaded');
-  const allowed = new Set(['index.html', '.nojekyll', '_worker.js', '_routes.json', ...resources, ...portraits, ...displayFiles()]);
+  const allowed = new Set(['index.html', '.nojekyll', '_worker.js', '_routes.json', ...resources, ...detailFiles, ...entryResources(fs.readFileSync(path.join(ROOT,'index.html'),'utf8')).filter(f=>f!==DATA_SCRIPT), ...portraits, ...displayFiles(), 'visit-guard.js']);
   for (const file of ['_worker.js', '_routes.json', 'visit-guard.js']) assert(fs.existsSync(path.join(OUTPUT, file)), `Missing access gate: ${file}`);
   let largest = { name: '', bytes: 0 };
   let totalBytes = 0;
@@ -107,7 +104,7 @@ function verifyPagesOutput(expectedData = sourceData()) {
     totalBytes += bytes;
     if (bytes > largest.bytes) largest = { name: file, bytes };
   }
-  return { people: deployedData.people.length, portraits: portraits.size, chunks: chunks.length, files: files.length, totalBytes, largest };
+  return { people: deployedData.people.length, portraits: portraits.size, chunks: 1, detailChunks: detailFiles.length, files: files.length, totalBytes, largest };
 }
 
 function buildPages() {
@@ -127,48 +124,19 @@ function buildPages() {
   }
   fs.mkdirSync(path.join(OUTPUT, 'data'), { recursive: true });
 
-  const chunks = [];
-  function writeChunk(code) {
-    assert(Buffer.byteLength(code) < MAX_FILE_BYTES, 'One data record is too large for Cloudflare Pages');
-    const filename = `data/people-${String(chunks.length).padStart(3, '0')}.js`;
-    fs.writeFileSync(localFile(OUTPUT, filename), code);
-    chunks.push(filename);
-  }
-
-  const base = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Array.isArray(value) ? [] : value]));
-  writeChunk(`window.HOSHI_DATA = ${JSON.stringify(base)};\n`);
-  for (const [key, values] of Object.entries(data)) {
-    if (!Array.isArray(values)) continue;
-    const prefix = `window.HOSHI_DATA[${JSON.stringify(key)}].push(...[`;
-    const suffix = ']);\n';
-    let records = [];
-    let bytes = Buffer.byteLength(prefix + suffix);
-    function flush() {
-      if (records.length) writeChunk(prefix + records.join(',') + suffix);
-      records = [];
-      bytes = Buffer.byteLength(prefix + suffix);
-    }
-    for (const value of values) {
-      const record = JSON.stringify(value);
-      const recordBytes = Buffer.byteLength(record) + 1;
-      // Limit argument count as well as bytes for portable Array.push calls.
-      if (records.length && (bytes + recordBytes >= TARGET_CHUNK_BYTES || records.length >= 1024)) flush();
-      records.push(record);
-      bytes += recordBytes;
-    }
-    flush();
-  }
-
+  const optimized = runtime.writeRuntime(OUTPUT,data,resources);
   for (const relative of new Set([...resources.filter(name => name !== DATA_SCRIPT), ...portraits, ...displayFiles()])) {
     const target = localFile(OUTPUT, relative);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(localFile(ROOT, relative), target);
   }
-  const tags = chunks.map(name => `<script src="${name}"></script>`).join('');
   const startupGuard = fs.readFileSync(path.join(ROOT, 'visitor-gate/startup-guard.js'), 'utf8');
   assert(!startupGuard.includes('</script'), 'Unexpected script terminator in startup guard');
-  const deployedHtml = html.replace('<script src="people-data.js"></script>', '<script>' + startupGuard + '</script><script src="visit-guard.js"></script>' + tags).replaceAll('<script src=', '<script defer src=');
-  assert.notEqual(deployedHtml, html, 'Expected to replace the source data script');
+  const loading = '<div id="startup-loading" role="status" style="min-height:85svh;display:grid;place-content:center;text-align:center;gap:16px;color:#7b5be0"><strong style="font-size:36px">星影图鉴</strong><span>正在展开星图…</span><button hidden id="startup-retry" class="pill" onclick="location.reload()">重新加载</button></div>';
+  const deployedHtml = html.replace(/<link rel="stylesheet" href="[^"]+">/g,'').replace('</head>',`<link rel="stylesheet" href="${optimized.cssFile}"></head>`)
+    .replace('<div id="app"></div>',`<div id="app">${loading}</div>`)
+    .replace(/<script src="[^"]+"><\/script>/g,'')
+    .replace('</body>',`<script>${startupGuard}</script><script defer src="${optimized.bootFile}"></script><script defer src="${optimized.appFile}"></script></body>`);
   fs.writeFileSync(path.join(OUTPUT, 'index.html'), deployedHtml);
   fs.writeFileSync(path.join(OUTPUT, '.nojekyll'), '');
   fs.copyFileSync(path.join(ROOT, 'visitor-gate/pages-worker.js'), path.join(OUTPUT, '_worker.js'));
@@ -178,7 +146,7 @@ function buildPages() {
   const result = verifyPagesOutput(data);
   console.log(`Cloudflare Pages 构建完成：${OUTPUT}`);
   console.log(`${result.people} 位人物，${result.portraits} 张肖像，${result.chunks} 个数据分块，${result.files} 个发布文件。`);
-  console.log(`所有人物数据深比较一致；最大文件 ${result.largest.name}：${result.largest.bytes} 字节。`);
+  console.log(`精简卡库与按需完整资料核对一致；最大文件 ${result.largest.name}：${result.largest.bytes} 字节。`);
   return result;
 }
 

@@ -1,8 +1,15 @@
 (() => {
   let checking = false;
+  const retry = () => {
+    if (typeof document === 'undefined') return;
+    const button = document.getElementById('startup-retry');
+    if (button) button.hidden = false;
+  };
+  window.setTimeout?.(retry, 12000);
   // Inline in the HTML: this still runs if closing the site blocks all of the
   // external scripts between the homepage response and their first download.
   window.addEventListener('error', async event => {
+    retry();
     if (checking || event.target?.tagName !== 'SCRIPT') return;
     checking = true;
     try {

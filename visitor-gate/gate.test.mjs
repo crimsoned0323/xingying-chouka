@@ -88,6 +88,11 @@ check('首页设置安全浏览器标识且不缓存', () => {
 await pages.fetch(request('/', { 'Sec-Fetch-Dest': 'document', Cookie: cookie.split(';')[0] }), env);
 await pages.fetch(request('/data/people-000.js'), env);
 check('携带cookie的刷新和数据下载不重复累计', () => assert.equal(objects.get('production-v1').check(null, false).total, 1));
+for(const suffix of ['catalog-0123456789abcdef01234567.js','styles-0123456789abcdef01234567.css','details-0123456789abcdef01234567.json']){
+  const asset=await pages.fetch(request('/assets/runtime/'+suffix),env);
+  assert.equal(asset.status,200);assert.equal(asset.headers.get('Cache-Control'),'private, max-age=31536000, immutable');
+}
+check('内容哈希资源可在浏览器复用且不增加访客',()=>assert.equal(objects.get('production-v1').check(null,false).total,1));
 const preview = await pages.fetch(new Request('https://test.xingying-chouka.pages.dev/', { headers: { 'Sec-Fetch-Dest': 'document' } }), {...env, GATE_OBJECT_NAME:'preview-test'});
 check('仅服务器显式配置的测试环境隔离计数', () => {
   assert.equal(preview.status, 200);
@@ -122,11 +127,14 @@ for (let i = 1; i < 100; i++) await pages.fetch(request('/', { 'Sec-Fetch-Dest':
 const paused = await pages.fetch(request('/'), env);
 const pausedHtml = await paused.text();
 const pausedAsset = await pages.fetch(request('/game.js'), env);
+const pausedRuntime = await pages.fetch(request('/assets/runtime/catalog-0123456789abcdef01234567.js'), env);
 const status = await (await pages.fetch(request('/__access/status'), env)).json();
 check('关服首页、资源被服务器拦截，状态接口提供恢复时间', () => {
   assert.equal(paused.status, 503);
   assert.match(pausedHtml, /星影小憩中/);
   assert.equal(pausedAsset.status, 503);
+  assert.equal(pausedRuntime.status, 503);
+  assert.match(pausedRuntime.headers.get('Cache-Control'), /no-store/);
   assert.equal(status.open, false);
   assert(status.reopensAt > Date.now());
   assert(Number(paused.headers.get('Retry-After')) <= 86400);

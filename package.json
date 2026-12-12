@@ -5,7 +5,7 @@
   "description": "星影抽卡静态网站",
   "scripts": {
     "build": "node build-pages.cjs",
-    "test": "node verify-site.cjs && node person-identity.test.cjs && node build-pages.cjs",
+    "test": "node verify-site.cjs && node person-identity.test.cjs && node build-pages.cjs && node runtime.test.cjs",
     "test:gate": "node visitor-gate/gate.test.mjs"
   },
   "engines": {

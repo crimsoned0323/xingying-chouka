@@ -1,10 +1,10 @@
 'use strict';
 const DATA=window.HOSHI_DATA||{people:[],meta:{}};
-const RATED_PEOPLE=typeof HoshiCatalog!=='undefined'?HoshiCatalog.rate(DATA.people,DATA.profiles||[]):HoshiRating.rate(DATA.people);
-const PEOPLE=(typeof HoshiIdentity!=='undefined'?HoshiIdentity.mergePeople(RATED_PEOPLE):[...new Map(RATED_PEOPLE.map(p=>[p.id,p])).values()]).map((p,i)=>({...p,hue:(i*31+247)%360}));
+const RATED_PEOPLE=DATA.precomputed===1?DATA.people:typeof HoshiCatalog!=='undefined'?HoshiCatalog.rate(DATA.people,DATA.profiles||[]):HoshiRating.rate(DATA.people);
+const PEOPLE=(DATA.precomputed===1?RATED_PEOPLE:typeof HoshiIdentity!=='undefined'?HoshiIdentity.mergePeople(RATED_PEOPLE):[...new Map(RATED_PEOPLE.map(p=>[p.id,p])).values()]).map((p,i)=>({...p,hue:(i*31+247)%360}));
 const BY_ID=new Map(PEOPLE.map(p=>[p.id,p])),POOL=PEOPLE.filter(p=>p.eligible);
 const TIERS=['N','R','SR','SSR','UR'];
-const THEMES=typeof HoshiCollection!=='undefined'?HoshiCollection.createCatalog(PEOPLE):[];
+const THEMES=DATA.precomputed===1?DATA.themes:typeof HoshiCollection!=='undefined'?HoshiCollection.createCatalog(PEOPLE):[];
 const THEME_BY_ID=new Map(THEMES.map(theme=>[theme.id,theme]));
 HoshiGame.configureThemes?.(THEMES);
 const HAS_PAGEVIEWS=PEOPLE.some(p=>Number.isFinite(p.metrics?.pageviews365));
@@ -179,9 +179,10 @@ function radar(p){
 const sourceUrl=s=>{try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?esc(u.href):'';}catch{return '';}};
 function sourceList(p,ids){return (p.profile?.sources||[]).filter(x=>!ids||ids.includes(x.id)).map(x=>'<a href="'+sourceUrl(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.publisher)+' · '+esc(x.title)+'</a>').join('<br>');}
 const TAG_CATEGORIES={special:'特殊属性',career:'职业路线',group:'团体身份',awards:'代表成就',era:'出道年代',measurements:'三围档案分组'};
-function coreTags(p){const special=typeof HoshiSpecialAttributes==='undefined'?[]:HoshiSpecialAttributes.build(p).map(t=>({...t,id:'special:'+t.id,label:t.rarity+' · '+t.label,category:'special',summary:false,priority:0,evidence:[{text:t.detail+'；'+t.rule}],description:t.status}));return [...(p.tags||[]),...special].filter(t=>TAG_CATEGORIES[t.category]).slice().sort((a,b)=>(b.priority||0)-(a.priority||0));}
+function attributesFor(p){return p.displayAttributes||HoshiSpecialAttributes.build(p);}
+function coreTags(p){const special=typeof HoshiSpecialAttributes==='undefined'?[]:attributesFor(p).map(t=>({...t,id:'special:'+t.id,label:t.rarity+' · '+t.label,category:'special',summary:false,priority:0,evidence:[{text:t.detail+'；'+t.rule}],description:t.status}));return [...(p.tags||[]),...special].filter(t=>TAG_CATEGORIES[t.category]).slice().sort((a,b)=>(b.priority||0)-(a.priority||0));}
 function prominentTags(p){return coreTags(p).filter(t=>t.summary!==false).slice(0,3);}
-function cardTags(p){const tags=typeof HoshiSpecialAttributes==='undefined'?[]:HoshiSpecialAttributes.build(p).slice(0,1);return tags.length?'<span class="card-tags graded-card-tags">'+tags.map(t=>'<span class="attribute-chip attribute-'+t.rarity+'"><b>'+t.rarity+'</b> '+esc(t.label)+'</span>').join('')+'</span>':'';}
+function cardTags(p){const tags=typeof HoshiSpecialAttributes==='undefined'?[]:attributesFor(p).slice(0,1);return tags.length?'<span class="card-tags graded-card-tags">'+tags.map(t=>'<span class="attribute-chip attribute-'+t.rarity+'"><b>'+t.rarity+'</b> '+esc(t.label)+'</span>').join('')+'</span>':'';}
 function tagChips(p){const tags=coreTags(p);return tags.length?'<div class="person-character"><div class="person-tags">'+prominentTags(p).map(t=>'<button data-action="tag-filter" data-tag="'+esc(t.id)+'">'+esc(t.label)+'</button>').join('')+'</div><button class="tag-proof-link" data-action="tag-detail" data-id="'+p.id+'">'+(tags.length>3?'全部 '+tags.length+' 项标签':'标签依据')+' ↗</button></div>':'';}
 function tagSources(t,p){return [...new Set([t.sourceUrl,...(t.sourceUrls||[]),...(p.profile?.sources||[]).filter(s=>(t.sourceIds||[]).includes(s.id)).map(s=>s.url)].filter(s=>typeof s==='string'&&sourceUrl(s)))];}
 function tagDetails(id){const p=BY_ID.get(id);if(!p)return;const tags=coreTags(p);show('<h2>'+esc(p.name)+' · 人物特色</h2><p class="sub">标签来自公开经历和档案数值。三围分组是历史记录，不是当前测量；可点击核对来源。</p>'+Object.entries(TAG_CATEGORIES).map(([key,label])=>{const items=tags.filter(t=>t.category===key);return items.length?'<section class="tag-evidence-group"><h3>'+label+'</h3>'+items.map(t=>'<div class="tag-evidence-item"><button class="pill" data-action="tag-filter" data-tag="'+esc(t.id)+'">'+esc(t.label)+'</button><small class="tag-evidence-status">'+(t.status==='verified'?'精选证据已核对':'公开来源记载')+'</small>'+(t.description?'<p>'+esc(t.description)+'</p>':'')+(t.years?.length?'<p>'+t.years.map(esc).join('、')+' 年'+(t.eraContext?' · '+esc(t.eraContext):'')+'</p>':'')+(t.evidence||[]).map(e=>'<blockquote>'+esc(e.text||e.claim||'')+'</blockquote>').join('')+'<div class="tag-source-links">'+tagSources(t,p).map((s,i)=>'<a href="'+sourceUrl(s)+'" target="_blank" rel="noopener noreferrer">资料来源 '+(i+1)+' ↗</a>').join('')+'</div></div>').join('')+'</section>':'';}).join('')+'<button class="pill" data-action="detail" data-id="'+id+'">返回人物卡</button>');}
@@ -245,7 +246,7 @@ function cardTalents(p){
 }
 function talentsHtml(p){const talents=cardTalents(p);return '<section class="long-section talent-section"><h3>人物天赋 <span>TALENTS</span></h3>'+(talents.length?talents.map(t=>'<div class="talent-item"><i aria-hidden="true">'+t.symbol+'</i><div><strong>'+esc(t.name)+'</strong><small>'+t.status+'</small><p>'+esc(t.description)+'</p></div></div>').join(''):'<p class="talent-empty">尚无已解锁天赋 · 等待更多职业证据</p>')+'<p class="talent-note">收藏徽记 · 本版不增加抽取概率或收益</p></section>';}
 function specialAttributesHtml(p,{links=true}={}){
- const engine=typeof HoshiSpecialAttributes!=='undefined'?HoshiSpecialAttributes:null,items=engine?.build(p)||[];
+ const engine=typeof HoshiSpecialAttributes!=='undefined'?HoshiSpecialAttributes:null,items=engine?attributesFor(p):[];
  if(!items.length)return '';
  return '<section class="long-section special-attributes"><h3>特殊属性 <span>SPECIAL</span></h3><div class="special-grid">'+items.map(t=>'<details class="special-attribute special-'+t.rarity+'"><summary><b>'+t.rarity+'</b><span>'+esc(t.label)+'</span></summary><p>'+esc(t.detail)+'</p><small>'+esc(t.status)+' · '+esc(t.rule)+'</small>'+(links?'<div>'+t.sourceUrls.map((s,i)=>'<a href="'+sourceUrl(s)+'" target="_blank" rel="noopener noreferrer">依据 '+(i+1)+' ↗</a>').join(' ')+'</div>':'')+'</details>').join('')+'</div></section>';
 }
@@ -282,7 +283,7 @@ function evidenceRules(){const m=HoshiEvidenceRating.metadata;show('<h2>职业�
 function tagInventory(){const entries=new Map();PEOPLE.forEach(p=>coreTags(p).forEach(t=>{const prior=entries.get(t.id);entries.set(t.id,{...t,count:(prior?.count||0)+1});}));return [...entries.values()].sort((a,b)=>(b.priority||0)-(a.priority||0)||b.count-a.count||a.label.localeCompare(b.label,'zh-CN'));}
 const CATALOG_TAG_CATEGORIES={special:'特殊属性',labels:'历经厂牌'};
 function catalogTags(p){
- const special=typeof HoshiSpecialAttributes==='undefined'?[]:HoshiSpecialAttributes.build(p).map(t=>({id:'special:'+t.id,label:t.label,rarity:t.rarity,category:'special'}));
+ const special=typeof HoshiSpecialAttributes==='undefined'?[]:attributesFor(p).map(t=>({id:'special:'+t.id,label:t.label,rarity:t.rarity,category:'special'}));
  const labels=cardLabels(p).map(x=>({id:'label:'+x.value,label:x.value,category:'labels'}));
  return [...new Map([...special,...labels].map(t=>[t.id,t])).values()];
 }
@@ -312,7 +313,7 @@ function presentEntrance(){
  if(!entrance||entrance.open||page!=='results'||busy)return;
  const item=unplayedEntrances()[0];if(!item)return;
  entranceIndex=item.i;
- const p=BY_ID.get(item.c.id),q=p.profile?.quote,verified=q?.status==='verified'&&q.original&&q.translation&&sourceUrl(q.url),tag=HoshiSpecialAttributes.build(p)[0],left=new Set(unplayedEntrances().map(x=>x.c.id)).size;
+ const p=BY_ID.get(item.c.id),q=p.profile?.quote,verified=q?.status==='verified'&&q.original&&q.translation&&sourceUrl(q.url),tag=attributesFor(p)[0],left=new Set(unplayedEntrances().map(x=>x.c.id)).size;
  entrance.classList.toggle('ssr-entrance',p.rarity==='SSR');
  entrance.innerHTML=`<div class="entrance-halo" aria-hidden="true"></div><div class="entrance-frame"><div class="entrance-portrait">${art(p,true)}<span class="entrance-rarity">${p.rarity}</span></div><div class="entrance-copy"><span class="entrance-kicker">${p.rarity==='UR'?'ULTRA RARE':'SUPER SUPER RARE'}</span><h2 id="entrance-name">${esc(p.name)}</h2><p class="entrance-jp">${esc(p.jp||p.en||'')}</p>${tag?`<span class="entrance-attribute">${esc(tag.label)}</span>`:''}${verified?`<blockquote><p class="entrance-translation">「${esc(q.translation)}」</p><p class="entrance-original" lang="ja">${esc(q.original)}</p><footer>— ${esc(q.author)}</footer></blockquote>`:''}<div class="entrance-actions"><button class="entrance-continue" data-action="entrance-next">${left>1?'继续 · 还有 '+(left-1)+' 位':'收下这份相遇'} <span>→</span></button>${left>1?'<button class="entrance-skip" data-action="entrance-skip">跳过余下登场</button>':''}</div></div></div>`;
  document.body.classList.add('ur-presenting');entrance.showModal();document.querySelector('[data-action="entrance-next"]')?.focus?.();
@@ -499,7 +500,9 @@ function returnToStage(){state.pending=[];commit();focus=-1;page='home';render()
 function holdKind(kind,held){if(!Object.hasOwn(PACK_ART,kind))return;const next={...state,packs:state.packs.map(p=>p.kind===kind?{...p,held}:p)};commit(next);render();}
 function reveal(i){if(!state.pending[i])return;const fresh=!state.pending[i].revealed,rarity=BY_ID.get(state.pending[i].id).rarity;state.pending[i].revealed=true;if(fresh&&hasEntrance(BY_ID.get(state.pending[i].id))&&state.pending[i].entranceSeen!==true)state.pending[i].entranceSeen=false;commit();focus=i;revealEffect=fresh&&['SSR','UR'].includes(rarity)?rarity:'';tone(!!revealEffect);render();revealEffect='';presentEntrance();}
 function download(content,name){const u=URL.createObjectURL(new Blob([content],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled||busy)return;const a=b.dataset.action,id=b.dataset.id;try{switch(a){
+let detailRequestEpoch=0;
+function withDetails(id,run){const p=BY_ID.get(id),epoch=detailRequestEpoch;if(!p?.detailFile||!window.HoshiDetails)return run();toast('正在读取资料…');window.HoshiDetails.load(p.detailFile).then(rows=>{const full=rows.get(id);if(!full)throw new Error('未找到人物资料');Object.assign(p,full);delete p.detailFile;if(epoch===detailRequestEpoch){run();toast('资料已加载');}}).catch(()=>{if(epoch===detailRequestEpoch)toast('资料加载失败，请重试');});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled||busy)return;detailRequestEpoch++;const a=b.dataset.action,id=b.dataset.id;try{switch(a){
  case 'entrance-next':dismissEntrance();break;
  case 'entrance-skip':dismissEntrance(true);break;
  case 'close':modal.close();break;
@@ -547,8 +550,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
  case 'grid':focus=-1;render();break;
  case 'detail':catalogDetail(id);break;
  case 'catalog-detail':catalogDetail(id);break;
- case 'score':score(id);break;
- case 'choose-art':chooseArt(id);break;
+ case 'score':withDetails(id,()=>score(id));break;
+ case 'choose-art':withDetails(id,()=>chooseArt(id));break;
  case 'select-art':{const p=BY_ID.get(id),source=b.dataset.source;if(!p||!(source==='custom'&&state.portraits[id]||artGallery(p).some(x=>(x.sha256||'default')===source)))break;state.cardArt[id]={source,fit:state.cardArt[id]?.fit||'cover',position:state.cardArt[id]?.position??30};commit();render();chooseArt(id);break;}
  case 'photo':{const p=BY_ID.get(id);if(!p)break;show(`<h2>${esc(p.name)}</h2><div class="full-photo">${photo(p)?portraitImage(selectedArt(p),true,esc(p.name)):'暂无已审核肖像'}</div>`);break;}
  case 'favorite':if(state.counts[id]){state.favorites=state.favorites.includes(id)?state.favorites.filter(v=>v!==id):[...state.favorites,id];commit();render();if(modal.open)detail(id);}break;
@@ -558,7 +561,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
  case 'rules':rules();break;
  case 'rating':rating();break;
  case 'tags':tagsPage();break;
- case 'tag-detail':tagDetails(id);break;
+ case 'tag-detail':withDetails(id,()=>tagDetails(id));break;
  case 'tag-filter':if(!catalogTagInventory().some(t=>t.id===b.dataset.tag))break;selectedTags=[b.dataset.tag];query='';tier='all';filter='owned';page='collection';catalogPage=1;modal.close();render();window.scrollTo({top:0});break;
  case 'toggle-tag':if(!catalogTagInventory().some(t=>t.id===b.dataset.tag))break;selectedTags=selectedTags.includes(b.dataset.tag)?selectedTags.filter(t=>t!==b.dataset.tag):[...selectedTags,b.dataset.tag];catalogPage=1;render();break;
  case 'clear-tags':selectedTags=[];catalogPage=1;render();break;
