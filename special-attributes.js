@@ -38,7 +38,12 @@
   ['tall','N','长身','来源档案身高 ≥170 cm。'],
   ['petite','N','小个子','成年人物来源档案身高 <150 cm。'],
   ['ancient-legend','UR','上古大神','武藤兰（朝河兰）、饭岛爱、高树玛利亚的专属游戏称号，由用户指定。'],
-  ['ancient-legend-ssr','SSR','上古大神','松岛枫的 SSR 专属游戏称号，由用户指定。'],
+  ['ancient-legend-ssr','SSR','上古大神','松岛枫、小林瞳、樱树瑠依的 SSR 专属游戏称号，由用户指定。'],
+  ['oricon-single-top10','SSR','Oricon单曲TOP10','正式发行的个人单曲进入 Oricon 周榜前十；须记录曲名、发行日期与最高名次。'],
+  ['career-15-years','SR','长青生涯·15年','来源明确记录至少十五年的职业生涯，须提供起止月份及生涯年数；不从首次发行年份推算至今，也不等同连续无休从业。'],
+  ['broadcast-special-honor','SR','放送大奖特别荣誉','放送大奖个人特别奖白名单：频道功劳赏、最多出演女优赏；不含作品奖，不等同 FANZA 奖。'],
+  ['public-advocacy','SR','公益倡导者','正式公益机构记载本人参与具名公益项目及公众倡导活动；不由一般采访或社交发文推断。'],
+  ['special-selection-r','R','特别收录','用户指定升为 R 的收藏卡属性；不表示现实奖项或榜单排名。'],
   ['quarrel-king','SSR','吵架王','宫下玲奈专属游戏称号，由用户指定，不作为真实性格评价。'],
   ['water-sprite','SSR','水娃','坂道美琉专属游戏称号，由用户指定。'],
   ['special-collection','SSR','特别典藏','用户指定升为 SSR 的典藏卡属性；不表示现实奖项或榜单排名。'],
@@ -72,9 +77,20 @@
  const valid=x=>x&&x.status==='verified'&&url(x.sourceUrl);
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
- const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','intense-goddess']);
+ const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess']);
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
+ function reviewedPromotion(x,personId){
+  if(!boundFact(x,personId)||x.type!=='reviewed-card-promotion'||x.status!=='source-recorded'||x.scope!=='performer-achievement'||!text(x.detail))return false;
+  switch(x.badgeId){
+   case 'social-1000000':return ['X','Weibo'].includes(x.platform)&&x.singleAccount===true&&text(x.accountSubject)&&x.historical===true&&Number.isSafeInteger(x.lowerBound)&&x.lowerBound>=1000000;
+   case 'oricon-single-top10':return x.chart==='Oricon weekly singles'&&text(x.workTitle)&&x.soloArtist===true&&snapshotDate(x.releaseDate)&&Number.isInteger(x.rank)&&x.rank>=1&&x.rank<=10;
+   case 'career-15-years':return /^\d{4}-\d{2}$/.test(x.startMonth||'')&&/^\d{4}-\d{2}$/.test(x.endMonth||'')&&snapshotDate(x.startMonth+'-01')&&snapshotDate(x.endMonth+'-01')&&x.endMonth<=x.asOf.slice(0,7)&&Number.isInteger(x.documentedYears)&&x.documentedYears>=15&&((Number(x.endMonth.slice(0,4))-Number(x.startMonth.slice(0,4)))*12+Number(x.endMonth.slice(5))-Number(x.startMonth.slice(5)))>=x.documentedYears*12;
+   case 'broadcast-special-honor':return x.organizer==='スカパー！アダルト放送大賞'&&x.result==='winner'&&Number.isInteger(x.year)&&x.year<=Number(x.asOf.slice(0,4))&&['チャンネル功労賞','最多出演女優賞'].includes(x.awardName);
+   case 'public-advocacy':return x.evidenceType==='organizer-report'&&text(x.organizer)&&text(x.project)&&text(x.event)&&x.participantRole==='public-advocate';
+   default:return false;
+  }
+ }
  const titleKey=x=>String(x).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
  const recordedDate=x=>x.datePrecision==='month'?x.asOf.slice(0,7):x.datePrecision==='year'?x.asOf.slice(0,4):x.asOf;
  const bookRecord=x=>x&&text(x.id)&&text(x.title)&&!!titleKey(x.title)&&url(x.sourceUrl)&&typeof x.isPhotobook==='boolean';
@@ -139,6 +155,7 @@
   const add=(id,detail,links=[],status='来源记载')=>{const spec=definitions.find(x=>x.id===id);if(spec&&!out.some(x=>x.id===id))out.push({...spec,detail,sourceUrls:[...new Set(links.filter(url))],status});};
   const tag=id=>tags.find(t=>t.id===id&&t.evidence?.length&&t.sourceUrls?.some(url));
   for(const fact of p.profile?.specialFacts||[])if(userCardDesignation(fact,p.id))add(fact.badgeId,'按用户指定授予的游戏属性 · '+fact.assignedAt,[],'用户指定');
+  for(const fact of p.profile?.specialFacts||[])if(reviewedPromotion(fact,p.id))add(fact.badgeId,fact.detail,[fact.sourceUrl],'来源记载');
   const coserDesignations=(p.profile?.specialFacts||[]).filter(x=>x&&x.type==='coser-user-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&typeof x.personId==='string'&&x.personId.length>0&&x.personId===p.id&&snapshotDate(x.assignedAt));
   if(coserDesignations.length)add('coser','按用户指定授予 coser 属性；角色扮演活动称号，不代表职业资格或行业排名。',[],'用户指定');
   const halfyearSales=(p.profile?.specialFacts||[]).filter(x=>x&&x.type==='halfyear-sales-rank'&&(x.personId==null||x.personId===p.id)&&x.scope==='actress-halfyear-mailorder-sales'&&x.platform==='FANZA'&&x.channel==='mailorder'&&x.periodType==='half-year'&&Number.isInteger(x.year)&&x.year>=1900&&x.year<=9999&&['H1','H2'].includes(x.half)&&Number.isSafeInteger(x.rank)&&x.rank>=1&&(valid(x)||x.status==='source-recorded'&&url(x.sourceUrl)&&x.verificationStatus==='third-party-database-record'&&x.sourceRowId!=null&&x.sourceRowId!==''&&/^\d{8}$/.test(x.databaseUpdatedAt)&&snapshotDate(x.databaseUpdatedAt.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'))));
@@ -301,5 +318,5 @@
   }
   return out.sort((a,b)=>ranks[b.rarity]-ranks[a.rarity]||definitions.findIndex(x=>x.id===(a.definitionId||a.id))-definitions.findIndex(x=>x.id===(b.definitionId||b.id))||(b.year||0)-(a.year||0)||(b.half||'').localeCompare(a.half||''));
  }
- return {definitions,build,isReleaseListFact:releaseListFact,isPromotionFact:promotionFact,isUserCardDesignation:userCardDesignation};
+ return {definitions,build,isReleaseListFact:releaseListFact,isPromotionFact:promotionFact,isUserCardDesignation:userCardDesignation,isReviewedPromotion:reviewedPromotion};
 });
