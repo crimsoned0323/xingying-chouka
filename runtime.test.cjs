@@ -37,6 +37,8 @@ for(const app of [fast,legacy]){
  app.read("page='lineup';render();");
  assert.doesNotMatch(app.elements.get('#app').innerHTML,/aria-label="设置与存档"/);
  app.read("state.pending=[];page='home';render();");
+ assert.doesNotMatch(app.elements.get('#app').innerHTML,/aria-label="设置与存档"/);
+ app.read("page='collection';render();");
  assert.match(app.elements.get('#app').innerHTML,/aria-label="设置与存档"/);
 }
 const newSsrLines={Q23948945:'不必追赶喧嚣，自有从容的光。',Q51574663:'把每一份喜欢，化作下一步的光。',Q233354:'世界很大，我的故事不止一面。',Q1073980:'旋律落下以后，我仍有自己的声音。',Q939313:'岁月翻过一页，名字仍在。',Q3545495:'霓虹会散场，记忆里的光不会。',Q48762442:'跨过语言，与你相遇。',Q11258486:'把甜美留在记忆，把下一页交给自己。',Q24836820:'小小的名字，也能装下很大的梦。',Q54867661:'沿着自己的方向，让花继续盛开。',Q6739477:'从容，是时光赠予我的光芒。'};

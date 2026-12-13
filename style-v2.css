@@ -672,8 +672,8 @@ body.dark .long-card .hero-body{background:linear-gradient(150deg,#302d40f5,#242
 }
 .graded-card-tags{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-height:none;min-height:0}.graded-card-tags .attribute-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.5;font-size:10px;border:1px solid #8884}.attribute-chip b{margin-right:4px;font-size:9px;letter-spacing:.4px}.attribute-chip.attribute-UR{background:#ac68d81c;color:#9551b9;border-color:#ae6dd864}.attribute-chip.attribute-SSR{background:#d7a7471c;color:#a57820;border-color:#cca64964}.attribute-chip.attribute-SR{background:#8b6bd81c;color:#8060b6}.attribute-chip.attribute-R{background:#478fc91c;color:#387fad}.attribute-chip.attribute-N{background:#8790a515;color:#727b8b}
 
-/* Keep the opening flow in one narrow frame; navigation occupies its own row. */
-#app.home-screen { display:grid; grid-template-columns:minmax(0,1fr) 32px; grid-template-rows:auto auto minmax(280px,1fr) auto auto; column-gap:9px; width:100%; max-width:560px; min-height:100vh; min-height:100svh; padding:18px 22px max(14px,env(safe-area-inset-bottom)); }
+/* Keep the opening flow narrow and reserve room for the shared fixed navigation. */
+#app.home-screen { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(280px,1fr) auto; width:100%; max-width:560px; min-height:100vh; min-height:100svh; padding:18px 22px calc(96px + env(safe-area-inset-bottom)); }
 .home-screen>header,.home-screen>.progress-strip,.home-screen>.stage,.home-screen>.pack-storage { grid-column:1/-1; }
 .home-screen>header { width:100%; max-width:450px; margin:0 auto; min-height:48px; }
 .home-screen .brand h1 { font-size:34px; letter-spacing:3px; }
@@ -710,10 +710,6 @@ body.dark .long-card .hero-body{background:linear-gradient(150deg,#302d40f5,#242
 .home-screen .held-area .mini-pack { flex-basis:69px; width:69px; }
 .home-screen .held-area .mini-pack:after { content:none; }
 .home-screen .keep-placeholder { flex:none; margin:auto; }
-.home-screen>.nav { position:relative; grid-column:1; grid-row:5; left:auto; bottom:auto; transform:none; width:100%; max-width:450px; justify-self:center; display:flex; margin:0; padding:4px; }
-.home-screen>.nav button { flex:1; min-width:0; padding:10px 7px; font-size:12px; }
-.home-screen>.dock { grid-column:2; grid-row:5; align-self:center; margin:0; gap:0; }
-.home-screen>.dock .round { width:30px; height:32px; }
 .results-screen .reveal-toolbar,.results-screen .result-head { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; width:min(100%,490px); margin:0 auto 18px; gap:14px; color:var(--muted); font:11px/1.4 system-ui,"Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums; }
 .results-screen .reveal-toolbar>button,.results-screen .result-head>button { min-height:38px; padding:7px 13px; font-size:11px; }
 .results-screen .reveal-toolbar>button:first-child,.results-screen .result-head>button:first-child { justify-self:start; }
@@ -759,10 +755,9 @@ body.dark .result-next-rail .next-button { color:#c5b5f4; }
   .home-screen .brand h1 { font-size:29px; }
   .home-screen>.pack-storage { grid-template-columns:minmax(0,1fr) 91px; gap:10px; }
   .home-screen .held-area { padding-left:3px; padding-right:3px; }
-  .home-screen>.nav button { padding-left:5px; padding-right:5px; font-size:11px; }
 }
 @media(max-height:680px) {
-  #app.home-screen { padding-top:10px; padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+  #app.home-screen { padding-top:10px; }
   .home-screen>header { min-height:40px; }
   .home-screen .brand h1 { font-size:29px; }
   .home-screen>.progress-strip { margin-top:6px; }
