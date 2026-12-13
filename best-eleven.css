@@ -35,3 +35,12 @@
 .eleven-choice .eleven-choice-grade{background:var(--choice-edge,#ae72c6);color:#fff;font-weight:800;box-shadow:0 2px 5px #30283b28}
 @media(max-width:600px){.eleven-slot-remove{width:28px;height:28px;right:-10px;top:-10px;font-size:20px}.eleven-choice{border-width:3px}}
 .eleven-choice-grade,.eleven-grade{z-index:3;pointer-events:none}
+@media(max-width:600px){
+ #app.eleven-screen{padding-top:max(12px,env(safe-area-inset-top));}
+ .eleven-screen>.header,.eleven-screen>header{background:transparent;border:0;box-shadow:none;}
+ .eleven-screen .brand p{display:none;}
+ .eleven-screen .eleven-page{margin-top:12px;}
+ .eleven-screen .eleven-heading{background:transparent;border:0;box-shadow:none;}
+ .eleven-screen .eleven-heading>.pill{background:transparent;border-color:transparent;box-shadow:none;padding:8px 2px;min-height:44px;color:var(--accent);}
+ .eleven-screen .eleven-title{margin:8px 3px 16px;}
+}

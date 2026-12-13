@@ -85,6 +85,11 @@
   ['director','SSR','导演','有来源明确记载的导演署名或职业经历。'],
   ['coser','SR','coser','按用户明确指定授予的角色扮演活动称号；不从照片、作品标题或一般爱好自动推断职业身份。'],
   ['intense-goddess','SR','重口女神','用户指定的游戏收藏称号，仅用于卡牌分类，不推断本人的私生活或真实性格。'],
+  ['intense','SR','重口','用户指定的游戏收藏标签，仅用于卡牌分类。'],
+  ['dark-bingbing','SR','暗黑冰冰','栗山莉緒专属游戏称号，由用户指定。'],
+  ['classic-supporting-actress','SR','经典女配','持田茜专属游戏称号，由用户指定。'],
+  ['sasaki-mom','SSR','佐妈','佐佐木明希专属游戏称号，由用户指定。'],
+  ['variety-host','SSR','综艺主持','加美杏奈专属游戏属性，由用户指定。'],
   ['former-idol','SSR','前一流偶像团成员','游戏团体白名单首批为 AKB48、SKE48；需要已核验在籍记录，研究生在详情明确标注。普通偶像经历不授予。'],
   ['crossover-actor','SR','跨界演员','有来源确认的正式电影主要演员署名或具名电视剧常设角色；普通客串不授予。'],
   ['screen-actor','SR','荧屏演员','有来源确认的具名电视剧常设角色；覆盖同系列荧屏出演。'],
@@ -109,6 +114,11 @@
  const snapshotDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>='1900-01-01'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const text=x=>typeof x==='string'&&!!x.trim();
  const designationBadges=new Set(['ancient-legend','ancient-legend-ssr','quarrel-king','water-sprite','special-collection','special-selection','special-selection-r','intense-goddess','mixed-beauty','upstairs-song','tofu-beauty','world-hatano','yyut-backing-vocal','tears-and-fuss','beautiful-legs','haohao-mom','kanna-god','kaede-yyds','silly-remu','baka-asami','hikari-sis','national-wife','miracle-j-cup','mio-pang','rising-workhorse','marina-mom','dmm-topic','divine-legs','three-ki','socialite-kirara','han-writer-pick','platonic-sex','knowing-muto-ran','ancient-superstar','strongest-android','big-peach','little-tiger','little-chef']);
+ designationBadges.add('intense');
+ designationBadges.add('dark-bingbing');
+ designationBadges.add('classic-supporting-actress');
+ designationBadges.add('sasaki-mom');
+ designationBadges.add('variety-host');
  const userCardDesignation=(x,personId)=>text(personId)&&x?.personId===personId&&x.type==='user-card-designation'&&x.scope==='performer-badge'&&x.status==='user-designated'&&x.source==='user-request'&&snapshotDate(x.assignedAt)&&designationBadges.has(x.badgeId);
  const boundFact=(x,personId)=>text(personId)&&x?.personId===personId&&snapshotDate(x.asOf)&&url(x.sourceUrl);
  function reviewedPromotion(x,personId){
