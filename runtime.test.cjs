@@ -14,6 +14,11 @@ assert.equal(fast.read('PEOPLE.length'),3977);assert.equal(fast.read('THEMES.len
 assert.deepEqual(normalized(fast.read('THEMES')),normalized(legacy.read('THEMES')));
 const snapshots=`PEOPLE.map(p=>({id:p.id,name:p.name,jp:p.jp,rarity:p.rarity,eligible:p.eligible,rows:cardBasicRows(p),labels:labelTagsHtml(p),attrs:specialAttributesHtml(p),tags:catalogTags(p),photo:photo(p),selected:selectedArt(p)?.sha256,quote:p.profile?.quote,entranceLine:p.profile?.entranceLine}))`;
 assert.deepEqual(normalized(fast.read(snapshots)),normalized(legacy.read(snapshots)));
+for(const app of [fast,legacy]){
+ assert.equal(app.read("BY_ID.get('Q6543770').rarity"),'SSR');
+ assert.deepEqual(normalized(app.read("BY_ID.get('Q6543770').specialAttributes.map(a=>[a.id,a.rarity])")),[['fanza-nominee','R'],['releases-50','R']]);
+ assert.equal(app.read("BY_ID.get('Q6543770').profile.entranceLine.kind"),'original');
+}
 // Large batches remain fully browsable; presentation never awards cards again.
 for(const app of [fast,legacy]){
  app.read("state.pending=PEOPLE.slice(0,81).map(p=>({id:p.id,revealed:true,entranceSeen:true}));state.pending.push({...state.pending[0]});page='results';focus=-1;resultTier='all';resultLimit=24;");

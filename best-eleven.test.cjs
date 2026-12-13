@@ -40,3 +40,33 @@ assert.equal(JSON.parse(historyApp.values.get('hoshi-cards-v2-lineup-history'))[
 historyApp.click('eleven-open');assert.match(historyApp.elements.get('#app').innerHTML,/恢复上次阵容/);
 historyApp.click('eleven-restore');assert.equal(historyApp.read('state.bestEleven[0]'),'a');
 console.log('PASS restricted grade/theme draws retain lineup; independent history restores removed lineup.');
+async function checkImageSaving(){
+ const {File}=require('node:buffer');
+ const make=navigator=>{const ui=boot({'hoshi-cards-v2':stored},{data,globals:{navigator,File}});ui.read("elevenImageFile=new File(['png'],'星影图鉴-最佳11人.png',{type:'image/png'});elevenImageUrl='blob:preview';");return ui;};
+ for(const navigator of [{},{share(){},canShare:()=>false},{share(){},canShare(){throw Error('unsupported');}}]){
+  const ui=make(navigator),html=ui.read('elevenExportActions()');
+  assert.doesNotMatch(html,/data-action="eleven-share"/);
+  assert.match(html,/download="星影图鉴-最佳11人.png"/);assert.match(html,/target="_blank" rel="noopener">打开原图/);
+  await ui.read('shareEleven()');assert.match(ui.elements.get('#eleven-save-help').textContent,/不支持/);
+ }
+ let resolveShare,calls=0,payload;
+ const ui=make({canShare:({files})=>files.length===1&&files[0].type==='image/png',share:args=>{calls++;payload=args;return new Promise(resolve=>{resolveShare=resolve;});}});
+ assert.match(ui.read('elevenExportActions()'),/data-action="eleven-share"/);
+ const before=ui.read('JSON.stringify(state)'),writes=ui.writes.length,pending=ui.read('shareEleven()');
+ assert.equal(calls,1,'share must run synchronously within the tap activation');
+ assert.equal(payload.files[0],ui.read('elevenImageFile'));assert.equal(payload.files[0].name,'星影图鉴-最佳11人.png');
+ assert.equal(ui.elements.get('[data-action="eleven-share"]').disabled,true);
+ await ui.read('shareEleven()');assert.equal(calls,1,'ignore repeated taps while native menu is open');
+ resolveShare();await pending;
+ assert.equal(ui.elements.get('[data-action="eleven-share"]').disabled,false);
+ assert.match(ui.elements.get('#eleven-save-help').textContent,/所选位置查看/);
+ assert.equal(ui.read('JSON.stringify(state)'),before);assert.equal(ui.writes.length,writes,'saving an image cannot change the lineup or collection');
+ for(const name of ['AbortError','NotAllowedError']){
+  const failed=make({canShare:()=>true,share:()=>Promise.reject(Object.assign(Error('share failed'),{name}))});
+  await failed.read('shareEleven()');assert.equal(failed.read('elevenSharing'),false);
+  assert.equal(failed.elements.get('[data-action="eleven-share"]').disabled,false);
+  assert.match(failed.elements.get('#eleven-save-help').textContent,name==='AbortError'?/已取消/:/下载文件或打开原图/);
+ }
+ console.log('PASS image saving: native PNG sharing, activation, repeated taps, cancellation, unsupported browsers, fallback links and unchanged saves.');
+}
+checkImageSaving().catch(error=>{console.error(error);process.exitCode=1;});

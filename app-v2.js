@@ -372,7 +372,7 @@ const ELEVEN_POSITIONS=[
  ['LB','左后卫',12,63],['LCB','左中卫',37,61],['RCB','右中卫',63,61],['RB','右后卫',88,63],
  ['GK','门将',50,86]
 ];
-let elevenSlot=0,elevenQuery='',elevenTier='all',elevenPage=1,elevenExporting=false,elevenImageUrl=null;
+let elevenSlot=0,elevenQuery='',elevenTier='all',elevenPage=1,elevenExporting=false,elevenImageUrl=null,elevenImageFile=null,elevenSharing=false;
 const elevenSlots=()=>HoshiGame.normalizeEleven(state.bestEleven,state.counts,PEOPLE);
 function lastLineupBackup(){
  try{const history=JSON.parse(localStorage.getItem(KEY+'-lineup-history')||'[]');if(!Array.isArray(history))return null;for(const entry of history){const slots=HoshiGame.normalizeEleven(entry.slots,state.counts,PEOPLE);if(slots.some(Boolean)&&JSON.stringify(slots)!==JSON.stringify(elevenSlots()))return slots;}}catch{}
@@ -398,6 +398,26 @@ function elevenAssign(id){
 }
 function elevenLoadImage(src){
  return new Promise(resolve=>{if(!src)return resolve(null);const img=new Image();let finished=false;const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(value);};const timer=setTimeout(()=>finish(null),10000);img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=src;});
+}
+function canShareEleven(){
+ try{return !!elevenImageFile&&typeof navigator!=='undefined'&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[elevenImageFile]});}catch{return false;}
+}
+function elevenExportActions(){
+ const share=canShareEleven();
+ return `<div class="eleven-export-actions">${share?'<button class="primary" data-action="eleven-share">保存 / 分享图片</button>':''}<a class="${share?'pill':'primary'}" href="${elevenImageUrl}" download="星影图鉴-最佳11人.png" target="_blank" rel="noopener">下载文件</a><a class="pill" href="${elevenImageUrl}" target="_blank" rel="noopener">打开原图</a></div><p class="sub" id="eleven-save-help" role="status">${share?'可通过系统菜单选择保存位置；也可下载 PNG 文件。':'下载文件会交由浏览器处理。若没有反应，请打开原图保存，或使用系统浏览器打开本站。'}</p>`;
+}
+async function shareEleven(){
+ if(elevenSharing)return;
+ const help=document.querySelector('#eleven-save-help'),button=document.querySelector('[data-action="eleven-share"]');
+ if(!canShareEleven()){if(help)help.textContent='当前浏览器不支持系统保存菜单，请使用下载文件或打开原图。';return;}
+ elevenSharing=true;if(button)button.disabled=true;
+ try{
+  // The PNG is prepared before this tap, so native sharing retains user activation.
+  await navigator.share({files:[elevenImageFile]});
+  if(help)help.textContent='系统菜单已关闭；是否保存成功，请在所选位置查看。';
+ }catch(error){
+  if(help)help.textContent=error?.name==='AbortError'?'已取消，图片仍可继续保存。':'系统保存菜单未能打开，请尝试下载文件或打开原图。';
+ }finally{elevenSharing=false;if(button)button.disabled=false;}
 }
 async function exportEleven(){
  if(elevenExporting||!elevenSlots().some(Boolean))return;
@@ -431,7 +451,8 @@ async function exportEleven(){
   c.restore();text('HOSHI COLLECTION  /  MY DREAM TEAM',60,1534,19,'#8a7a9b');text(slots.filter(Boolean).length+' / 11',1140,1534,21,'#8a7a9b','right');
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('图片生成失败，请重试')),'image/png'));
   if(elevenImageUrl)URL.revokeObjectURL(elevenImageUrl);elevenImageUrl=URL.createObjectURL(blob);
-  if(page==='lineup')show(`<div class="eleven-export-preview"><h2>阵容图片已生成</h2><img src="${elevenImageUrl}" alt="我的最佳11人阵容图片"><a class="primary" href="${elevenImageUrl}" download="星影图鉴-最佳11人.png">下载图片</a><p class="sub">手机也可长按图片保存</p>${shots.some((s,i)=>s?.src&&!images[i])?'<p class="sub">部分肖像加载失败，已用姓名替代；可关闭后重试。</p>':''}</div>`);
+  elevenImageFile=typeof File==='function'?new File([blob],'星影图鉴-最佳11人.png',{type:'image/png'}):null;
+  if(page==='lineup')show(`<div class="eleven-export-preview"><h2>阵容图片已生成</h2><img src="${elevenImageUrl}" alt="我的最佳11人阵容图片">${elevenExportActions()}${shots.some((s,i)=>s?.src&&!images[i])?'<p class="sub">部分肖像加载失败，已用姓名替代；可关闭后重试。</p>':''}</div>`);
  }catch(error){toast(error.message||'图片生成失败，请重试');}
  finally{elevenExporting=false;if(page==='lineup')render();}
 }
@@ -624,6 +645,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
  case 'eleven-remove-slot':elevenSlot=Number(b.dataset.slot);elevenAssign(null);break;
  case 'eleven-page':elevenPage+=Number(b.dataset.step);document.querySelector('#eleven-picker-results').innerHTML=elevenPickerResults();break;
  case 'eleven-export':exportEleven();break;
+ case 'eleven-share':shareEleven();break;
  case 'close':modal.close();break;
  case 'nav':if(b.dataset.page==='collection'&&page!=='collection'){filter='owned';catalogPage=1;}page=b.dataset.page;focus=-1;if(page==='home'&&state.pending.length){if(state.pending.some(c=>!c.revealed))page='results';else{state.pending=[];commit();}}render();window.scrollTo({top:0});break;
  case 'sound':state.sound=!state.sound;commit();tone();render();toast(state.sound?'音效已开启':'音效已关闭');break;
