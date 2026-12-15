@@ -24,7 +24,7 @@ function boot(initial={},options={}){
   };
   const context=vm.createContext({
     window:{HOSHI_DATA:{people:structuredClone(options.people||people),meta:{},profiles:options.profiles||[],...options.data},scrollTo(){},matchMedia:()=>({matches:!!options.reducedMotion}),addEventListener(){}},HoshiGame,HoshiRating,...(options.evidence?{HoshiEvidenceRating,HoshiCatalog}:{}),
-    HoshiSpecialAttributes:require(path.join(ROOT,'special-attributes.js')),
+    HoshiSpecialAttributes:require(path.join(ROOT,'special-attributes.js')),HoshiSearch:require(path.join(ROOT,'person-search.js')),
     document:{querySelector:element,elementFromPoint:()=>hitElement,body:element('body'),addEventListener(type,fn,options){(handlers[type]??=[]).push(fn);(listeners[type]??=[]).push({fn,capture:options===true||options?.capture===true});}},
     localStorage:{getItem:key=>values.get(key)||null,setItem:(key,value)=>{if(options.failSaves||options.failBackups&&key.endsWith('-unmatched-backup'))throw new Error('Storage quota');values.set(key,value);writes.push({key,value});}},
     setTimeout:(fn,ms)=>{const id=++timerSeq;timers.push({id,fn,ms});return id;},clearTimeout:id=>{const index=timers.findIndex(timer=>timer.id===id);if(index>=0)timers.splice(index,1);},URL,console,...options.globals
